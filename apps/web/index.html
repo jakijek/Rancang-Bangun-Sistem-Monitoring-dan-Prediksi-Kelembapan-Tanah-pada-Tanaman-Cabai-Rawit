@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="plantiq-api-base" content="/api/v1">
+  <title>PlantIQ — Monitoring tanaman</title>
+  <link rel="icon" href="assets/icons/leaf.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/reference.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script defer src="assets/vendor/chart.umd.min.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+  <main id="login-view" class="login-view">
+    <section class="card login-card" aria-labelledby="login-title">
+      <div class="brand"><div class="brandmark" data-icon="leaf"></div><div>PlantIQ<span>Monitoring tanaman</span></div></div>
+      <h1 id="login-title">Masuk</h1>
+      <form id="login-form" method="post" action="/app/">
+        <div class="field"><label for="username">Nama pengguna</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="64" required></div>
+        <div class="field"><label for="password">Kata sandi</label><div class="password-row">
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <button id="show-password" type="button" class="button secondary" aria-controls="password" aria-pressed="false">Lihat</button>
+        </div></div>
+        <p id="login-message" class="status-message" role="status" hidden></p>
+        <button id="login-submit" class="button" type="submit">Masuk</button>
+      </form>
+      <noscript>Aktifkan JavaScript untuk masuk ke PlantIQ.</noscript>
+    </section>
+  </main>
+
+  <div id="shell" class="layout" hidden>
+    <aside class="masthead">
+      <div class="brand"><div class="brandmark" data-icon="leaf"></div><div>PlantIQ<span>Monitoring tanaman</span></div></div>
+      <nav class="nav" id="nav" aria-label="Navigasi utama"></nav>
+      <div class="side-device">
+        <div class="device-top"><span class="device-symbol" data-icon="settings"></span><div><b id="side-device">—</b><small id="side-kind"></small></div></div>
+        <div class="connection" id="side-state">—</div>
+        <small class="device-caption" id="side-mode"></small>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <div id="crumb">Monitoring / Ringkasan</div>
+        <div class="top-actions">
+          <span class="sim"><i></i><span id="mode">Sumber belum diketahui</span></span>
+          <button id="logout" class="button secondary" type="button">Keluar</button>
+        </div>
+      </header>
+      <main class="content" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="scope-selectors" class="scope-selectors" hidden>
+    <div id="plants-choice" class="field" hidden><label for="plant-choice">Tanaman</label><select id="plant-choice"></select></div>
+    <div id="devices-choice" class="field" hidden><label for="device-choice">Perangkat</label><select id="device-choice"></select></div>
+  </div>
+
+  <template id="dashboard-template">
+    <div class="plantbar">
+      <div class="plant-title">
+        <div class="eyebrow"><span class="plant-dot"></span> Tanaman dipantau</div>
+        <h1 data-text="plant">—</h1>
+        <p data-text="identity"></p>
+      </div>
+      <div class="plantmeta">
+        <div class="timestamp"><small>Pembacaan valid terakhir</small><strong data-text="timestamp">—</strong></div>
+        <button type="button" class="button" data-open-watering disabled><span data-icon="plus"></span>Catat penyiraman</button>
+      </div>
+    </div>
+    <div class="quick-scenarios">
+      <div><h2>Lingkungan tanaman</h2><small>Pilih sensor untuk melihat tren pembacaan</small></div>
+      <div class="scope-slot"></div>
+    </div>
+    <p class="notice feed-message" data-text="message" role="status" hidden></p>
+    <div class="duo dashboard-duo">
+      <div class="sensor-panel">
+        <div class="metrics" aria-label="Parameter grafik"></div>
+        <div class="chart-slot"></div>
+      </div>
+      <div class="prediction-slot"></div>
+    </div>
+    <div class="lower">
+      <section class="card">
+        <div class="cardtitle"><h2>Pembacaan terakhir</h2><a class="button secondary" href="#history">Lihat riwayat</a></div>
+        <div class="table-slot"></div>
+      </section>
+      <section class="card">
+        <div class="cardtitle"><h2>Aktivitas terbaru</h2></div>
+        <div class="activity-row"><div class="iconbox" data-icon="settings"></div><div><p data-text="connection">—</p><small data-text="device-detail">—</small></div></div>
+        <div class="activity-row"><div class="iconbox" data-icon="clock"></div><div><p data-text="quality">—</p><small data-text="scenario"></small></div></div>
+      </section>
+    </div>
+  </template>
+
+  <template id="history-template">
+    <div class="heading"><div><h1>Riwayat sensor</h1><p class="sub">Telusuri pembacaan masing-masing parameter.</p></div>
+      <button id="export" type="button" class="button"><span data-icon="download"></span>Ekspor halaman ini</button>
+    </div>
+    <div class="scope-slot"></div>
+    <p class="notice feed-message" data-text="message" role="status" hidden></p>
+    <div class="chart-slot"></div>
+    <section class="card history-card">
+      <div class="cardtitle"><h2>Data pembacaan</h2><span id="row-count" class="pill"></span></div>
+      <form id="history-filter" class="filters">
+        <div class="field"><label for="history-start">Dari (WIB)</label><input id="history-start" name="start" type="datetime-local"></div>
+        <div class="field"><label for="history-end">Sampai (WIB)</label><input id="history-end" name="end" type="datetime-local"></div>
+        <button class="button secondary" type="submit">Terapkan</button>
+        <button class="button secondary" id="clear-filter" type="button">Hapus filter</button>
+      </form>
+      <p class="status-message" role="status" id="history-feedback" hidden></p>
+      <div class="table-slot"></div>
+      <div class="pager">
+        <span id="page-label"></span>
+        <div class="pager-actions"><button type="button" id="prev" class="button secondary">Sebelumnya</button><button type="button" id="next" class="button secondary">Berikutnya</button></div>
+      </div>
+    </section>
+  </template>
+
+  <template id="chart-template">
+    <section class="card chart-card">
+      <div class="cardtitle">
+        <div><h2 data-chart="title">Kelembapan tanah</h2><p data-chart="description">Riwayat pembacaan</p></div>
+        <div class="seg" aria-label="Rentang grafik">
+          <button type="button" data-hours="6" aria-pressed="false">6 jam</button>
+          <button type="button" data-hours="24" aria-pressed="true" class="active">24 jam</button>
+          <button type="button" data-hours="168" aria-pressed="false">7 hari</button>
+        </div>
+      </div>
+      <div class="field chart-parameter" hidden><label for="metric-select">Parameter</label><select id="metric-select"></select></div>
+      <div class="chart-area">
+        <canvas role="img" aria-label="Grafik riwayat sensor" hidden></canvas>
+        <p class="chart-empty" data-chart="empty" role="status">Memuat grafik…</p>
+      </div>
+      <div class="legend"><span><i></i><span data-chart="legend">Pembacaan sensor</span></span></div>
+    </section>
+  </template>
+
+  <template id="prediction-panel-template">
+    <section class="card pred-card">
+      <div class="pred-head"><span><span data-icon="brain"></span>Prediksi kelembapan</span><span class="pred-tag">+30 menit</span></div>
+      <div class="pred-main"><p class="pred-time">Perkiraan kelembapan tanah</p><div class="pred-big">—</div><p class="pred-detail">Prediksi belum tersedia</p></div>
+      <div class="gauge" aria-hidden="true"><meter class="forecast-meter" min="0" max="100" hidden></meter><div class="gauge-scale"><span>0%</span><span>100%</span></div></div>
+      <p class="pred-detail" data-prediction-model>Prediksi belum tersedia</p>
+      <div class="rec"><span class="rec-dot"></span><div><strong data-recommendation>Memuat rekomendasi…</strong><p data-recommendation-detail></p><p data-verification></p></div></div>
+      <ul class="alert-list" data-active-alerts aria-label="Peringatan tanaman aktif" hidden></ul>
+      <button class="button" type="button" data-open-watering disabled><span data-icon="drop"></span>Catat penyiraman manual</button>
+    </section>
+  </template>
+
+  <template id="prediction-template">
+    <div class="heading"><div><h1>Prediksi AI</h1><p class="sub">Perkiraan kondisi tanah dalam 30 menit.</p></div></div>
+    <div class="scope-slot"></div>
+    <p class="notice feed-message" data-text="message" role="status" hidden></p>
+    <div class="duo"><div class="chart-slot"></div><div class="prediction-slot"></div></div>
+    <section class="card decision-history">
+      <div class="cardtitle"><h2>Riwayat notifikasi</h2></div>
+      <p class="sub" data-events-empty role="status">Memuat notifikasi…</p>
+      <ol class="alert-list" data-notification-history aria-label="Riwayat notifikasi"></ol>
+      <div class="pager" data-decision-pager="notifications" hidden>
+        <span data-decision-page></span><div class="pager-actions">
+          <button class="button secondary" type="button" data-decision-direction="-1">Sebelumnya</button>
+          <button class="button secondary" type="button" data-decision-direction="1">Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="watering-template">
+    <div class="heading"><div><h1>Penyiraman manual</h1><p class="sub">Riwayat penyiraman tanaman.</p></div><button class="button" type="button" data-open-watering disabled><span data-icon="plus"></span>Tambah catatan</button></div>
+    <div class="scope-slot"></div>
+    <p class="notice feed-message" role="status" hidden></p>
+    <section class="card">
+      <div class="cardtitle"><h2>Riwayat penyiraman</h2></div>
+      <p class="sub" data-verification role="status"></p>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Riwayat penyiraman"><table><thead><tr><th scope="col">Waktu (WIB)</th><th scope="col">Volume (ml)</th><th scope="col">Catatan</th><th scope="col">Hasil verifikasi</th><th scope="col">Sumber</th></tr></thead><tbody data-watering-history><tr><td colspan="5">Memuat riwayat…</td></tr></tbody></table></div>
+      <div class="pager" data-decision-pager="watering" hidden>
+        <span data-decision-page></span><div class="pager-actions">
+          <button class="button secondary" type="button" data-decision-direction="-1">Sebelumnya</button>
+          <button class="button secondary" type="button" data-decision-direction="1">Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="telegram-template">
+    <div class="heading"><div><h1>Telegram Bot</h1><p class="sub">Status koneksi dan notifikasi Telegram.</p></div></div>
+    <div class="telegram-grid">
+      <div class="telegram-phone">
+        <div class="tg-top"><div class="tg-avatar" data-icon="send"></div><div><strong>PlantIQ Bot</strong><small data-tg-transport></small></div></div>
+        <div class="tg-chat tg-unavailable"><p data-tg-preview>Memuat status Telegram…</p></div>
+      </div>
+      <section class="card telegram-config">
+        <div class="cardtitle"><h2>Koneksi Telegram</h2><span class="telegram-flag off"><i></i><span data-tg-state>Memuat</span></span></div>
+        <p class="sub" data-tg-account></p>
+        <div class="tg-test-actions">
+          <button type="button" class="button" id="tg-link" disabled>Hubungkan Telegram</button>
+          <button type="button" class="button secondary" id="tg-cancel" hidden>Batalkan penghubungan</button>
+          <button type="button" class="button secondary" id="tg-unlink" hidden>Putuskan akun</button>
+        </div>
+        <fieldset class="settings-fields" id="tg-preferences" hidden disabled>
+          <legend>Preferensi notifikasi</legend>
+          <p><label><input type="checkbox" id="tg-enabled"> Notifikasi Telegram</label></p>
+          <p id="tg-simulation-option"><label><input type="checkbox" id="tg-simulation"> Izinkan pengiriman data SIMULASI</label></p>
+        </fieldset>
+        <button type="button" class="button secondary" id="tg-test" disabled>Kirim notifikasi uji</button>
+        <p class="sub" data-tg-delivery role="status"></p>
+        <p class="status-message" data-tg-feedback role="status" hidden></p>
+        <button type="button" class="button secondary" id="tg-refresh" hidden>Coba lagi</button>
+      </section>
+      <dialog id="tg-pair-dialog" aria-labelledby="tg-pair-title">
+        <h2 id="tg-pair-title">Hubungkan akun Telegram</h2>
+        <p class="sub">Kirim perintah berikut ke bot melalui chat pribadi.</p>
+        <div class="field"><label for="tg-code">Perintah penghubungan</label><input id="tg-code" readonly></div>
+        <p class="sub" data-tg-expiry></p>
+        <div class="dialogactions">
+          <button type="button" class="button secondary" id="tg-copy">Salin perintah</button>
+          <a class="button" id="tg-deep-link" target="_blank" rel="noopener noreferrer" hidden>Buka bot</a>
+          <button type="button" class="button secondary" id="tg-close-pair">Tutup</button>
+        </div>
+        <p class="status-message" id="tg-copy-feedback" role="status" hidden></p>
+      </dialog>
+      <dialog id="tg-unlink-dialog" aria-labelledby="tg-unlink-title">
+        <h2 id="tg-unlink-title">Putuskan akun Telegram?</h2>
+        <p class="sub">Akses melalui bot dan pengiriman baru ke akun ini akan dihentikan.</p>
+        <form method="dialog" class="dialogactions">
+          <button class="button secondary" value="cancel" autofocus>Batal</button>
+          <button class="button" value="unlink">Putuskan akun</button>
+        </form>
+      </dialog>
+    </div>
+  </template>
+
+  <template id="settings-template">
+    <div class="heading"><div><h1>Pengaturan</h1><p class="sub">Informasi tanaman, perangkat, dan konfigurasi monitoring.</p></div></div>
+    <div class="scope-slot"></div>
+    <p class="notice feed-message" data-text="message" role="status" hidden></p>
+    <div class="pagegrid">
+      <section class="card">
+        <h2>Tanaman dan threshold tanah</h2>
+        <dl class="identity-list"><dt>ID tanaman</dt><dd data-text="plant-id">—</dd><dt>Jenis</dt><dd data-text="species">—</dd><dt>Catatan</dt><dd data-text="notes">—</dd></dl>
+        <form id="plant-settings" novalidate>
+          <fieldset class="settings-fields" disabled>
+            <div class="field"><label for="plant-name">Nama tanaman</label><input id="plant-name" name="name" maxlength="100" required></div>
+            <button class="button secondary" type="submit">Simpan nama tanaman</button>
+          </fieldset>
+          <p class="status-message" data-feedback role="status" hidden></p>
+        </form>
+        <form id="threshold-settings" novalidate>
+          <fieldset class="settings-fields" disabled>
+            <legend>Threshold sensor</legend>
+            <div class="field"><label for="soil-limit">Kelembapan tanah minimum (%)</label><input id="soil-limit" name="soil_min_pct" type="number" min="1" max="99" step="1" required></div>
+            <div id="range-fields" class="sensor-range-settings"></div>
+            <div class="settings-actions">
+              <button class="button" type="submit">Simpan pengaturan</button>
+              <button id="reset-thresholds" class="button secondary" type="button">Reset ke default</button>
+            </div>
+          </fieldset>
+          <p class="status-message" data-feedback role="status" hidden></p>
+          <button id="reload-thresholds" class="button secondary" type="button" hidden>Muat pengaturan terbaru</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Perangkat</h2>
+        <dl class="identity-list">
+          <dt>Device ID</dt><dd data-text="settings-device-id">—</dd>
+          <dt>Jenis</dt><dd data-text="settings-device-kind">—</dd>
+          <dt>Tanaman</dt><dd data-text="settings-device-plant">—</dd>
+          <dt>Status</dt><dd data-text="settings-device-active">—</dd>
+          <dt>Koneksi</dt><dd data-text="settings-device-connection">—</dd>
+          <dt>Komunikasi terakhir</dt><dd data-text="settings-device-seen">—</dd>
+          <dt>Pengukuran valid terakhir</dt><dd data-text="settings-device-valid">—</dd>
+          <dt>Mode</dt><dd data-text="settings-device-mode">—</dd>
+        </dl>
+        <form id="device-settings" novalidate>
+          <fieldset class="settings-fields" disabled>
+            <div class="field"><label for="device-name">Nama perangkat</label><input id="device-name" name="device_name" maxlength="100" required></div>
+            <button class="button secondary" type="submit">Simpan nama perangkat</button>
+          </fieldset>
+          <p class="status-message" data-feedback role="status" hidden></p>
+        </form>
+        <fieldset class="settings-fields" disabled><legend>Preferensi notifikasi</legend><label><input type="checkbox"> Notifikasi Telegram</label></fieldset>
+        <p class="sub">Preferensi tersedia saat kanal notifikasi aktif.</p>
+      </section>
+    </div>
+  </template>
+
+  <dialog id="threshold-reset-dialog" aria-labelledby="threshold-reset-title">
+    <h2 id="threshold-reset-title">Reset threshold ke default?</h2>
+    <p class="sub">Batas sensor tanaman ini akan kembali ke nilai awal. Riwayat sensor tetap tersedia.</p>
+    <form method="dialog" class="dialogactions">
+      <button class="button secondary" value="cancel" autofocus>Batal</button>
+      <button class="button" value="reset">Reset threshold</button>
+    </form>
+  </dialog>
+
+  <dialog id="watering-dialog" aria-labelledby="watering-title">
+    <h2 id="watering-title">Catat penyiraman manual</h2>
+    <p class="sub" id="watering-plant"></p>
+    <form id="watering-form">
+      <fieldset class="settings-fields">
+        <div class="field"><label for="watering-time">Waktu siram (WIB, opsional)</label><input id="watering-time" type="datetime-local"><small>Kosongkan untuk memakai waktu sekarang.</small></div>
+        <div class="field"><label for="volume">Volume air (ml, opsional)</label><input id="volume" type="number" min="0.01" max="10000" step="any"></div>
+        <div class="field"><label for="note">Catatan (opsional)</label><input id="note" maxlength="200"></div>
+      </fieldset>
+      <p class="status-message" id="watering-feedback" role="status" hidden></p>
+      <div class="dialogactions"><button class="button secondary" id="cancel-watering" type="button">Tutup</button><button type="submit" class="button">Simpan catatan</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

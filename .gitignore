@@ -1,0 +1,114 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+/.plantiq-simulator/
+node_modules/
+.expo/
+dist/
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+google-services.json
+service-account*.json
+secrets.h
+credentials.json
+*.pem
+*.key
+*.joblib
+*.pkl
+data/raw/*
+!data/raw/README.md
+data/public/*
+!data/public/README.md
+data/processed/*
+!data/processed/README.md
+models/*
+!models/README.md
+.DS_Store
+Thumbs.db
+
+
+# PlantIQ Security and Development Files
+
+# Environment variables
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node.js and Expo
+node_modules/
+.expo/
+.expo-shared/
+
+# Local database
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Credentials and private keys
+credentials.json
+secrets.json
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.jks
+*.keystore
+secrets/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Local build artifacts
+dist/
+build/
+coverage/
+*.apk
+*.aab
+
+# Backup archives
+*.zip
+*.7z
+*.rar
+*.bak
+
+# Operating system
+.DS_Store
+Thumbs.db
+
