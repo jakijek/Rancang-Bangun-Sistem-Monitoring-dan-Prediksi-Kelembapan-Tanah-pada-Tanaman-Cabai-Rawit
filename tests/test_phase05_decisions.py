@@ -130,13 +130,13 @@ class DecisionsTests(ApiCase):
         events = self.get("notifications")["items"]
         self.assertEqual({(e["parameter"], e["resolution_reason"]) for e in events if e["resolved_at"]}, {
             ("temperature", "CONFIGURATION_DISABLED"),
-            ("humidity", "FRESH_READING_IN_RANGE"), ("light", "FRESH_READING_IN_RANGE"),
+            ("humidity", "FRESH_READING_IN_RANGE"),
         })
         self.assertEqual(self.get("notifications")["active_alerts"], [])
 
     def test_equality_stale_unavailable_and_environment_config_resolution(self):
         self.assertEqual(self.get("predictions")["recommendation"]["status"], "UNKNOWN")
-        self.ingest(37, temperature_c=40, humidity_pct=90)
+        self.ingest(38.6, temperature_c=40, humidity_pct=90)
         self.assertEqual(self.get("predictions")["recommendation"]["status"], "EARLY_WARNING")
         self.assertEqual(self.get("predictions")["prediction"]["predicted_soil_moisture_pct"], 30)
         self.configure(1, temperature_max_c=40, humidity_max_pct=95)
@@ -156,17 +156,17 @@ class DecisionsTests(ApiCase):
         self.ingest(None, "structured-invalid", quality="INVALID")
         self.assertEqual([e["parameter"] for e in self.get("notifications")["active_alerts"]], ["temperature"])
 
-    def test_light_bounds_and_outbox_uniqueness_under_concurrent_ingest(self):
+    def test_retired_light_and_outbox_uniqueness_under_concurrent_ingest(self):
         self.configure(1, light_enabled=True, light_min_lux=10, light_max_lux=100)
         self.ingest(62, "normal", light_lux=0)
-        self.assertEqual(self.get("notifications")["active_alerts"][0]["severity"], "BELOW_MINIMUM")
+        self.assertEqual(self.get("notifications")["active_alerts"], [])
         self.ingest(62, "normal", light_lux=10)
         self.assertEqual(self.get("notifications")["active_alerts"], [])
         sample = reading(sample_id="concurrent", soil_moisture_pct=30, light_lux=101)
         with ThreadPoolExecutor(2) as workers:
             responses = list(workers.map(lambda _: self.send(self.device_data, sample), range(2)))
         self.assertEqual(sorted(result.status_code for result in responses), [200, 201])
-        self.assertEqual({item["parameter"] for item in self.get("notifications")["active_alerts"]}, {"soil", "light"})
+        self.assertEqual({item["parameter"] for item in self.get("notifications")["active_alerts"]}, {"soil"})
         self.ingest(62, "normal", light_lux=100)
         self.assertEqual(self.get("notifications")["active_alerts"], [])
         outbox = self.rows("delivery_outbox")
@@ -298,8 +298,8 @@ class DecisionMigrationTests(TestCase):
                 return {name: connection.exec_driver_sql("SELECT * FROM " + name).all() for name in
                         ("users", "auth_sessions", "plants", "devices", "sensor_readings", "threshold_settings")}
         before = retained()
-        self.assertEqual(db.migrate(), 4)
-        self.assertEqual(db.migrate(), 4)
+        self.assertEqual(db.migrate(), 6)
+        self.assertEqual(db.migrate(), 6)
         self.assertEqual(retained(), before)
         with db.engine.connect() as connection:
             self.assertEqual(connection.exec_driver_sql("PRAGMA foreign_key_check").all(), [])

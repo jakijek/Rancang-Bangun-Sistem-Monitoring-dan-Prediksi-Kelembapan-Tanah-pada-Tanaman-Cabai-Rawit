@@ -61,6 +61,10 @@ class Settings(BaseModel):
     telegram_max_retries: int = Field(default=3, ge=0, le=5)
     telegram_request_timeout_seconds: int = Field(default=10, ge=2, le=25)
     plantiq_dashboard_url: str = ""
+    android_push_enabled: bool = False
+    android_push_transport: Literal["mock", "expo"] = "mock"
+    android_push_allow_simulation: bool = False
+    android_push_access_token: SecretStr = SecretStr("")
     allowed_origins: tuple[str, ...] = ()
     log_level: str = Field(default="info", pattern=r"^(critical|error|warning|info|debug)$")
     display_timezone: str = "Asia/Jakarta"

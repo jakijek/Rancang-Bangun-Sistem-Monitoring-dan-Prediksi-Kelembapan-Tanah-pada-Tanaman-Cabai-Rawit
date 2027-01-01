@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+android/
+dist/
+google-services.json
+*.apk
+*.aab
+*.jks
+*.keystore
+.env*
+!.env.example

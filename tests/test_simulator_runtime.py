@@ -77,7 +77,7 @@ class SimulatorRuntimeTests(RuntimeHarness, TestCase):
             self.assertEqual([row["plant_id"] for row in samples], [options["plant_id"]] * 10)
             for row in samples:
                 self.assertEqual((row["soil_moisture_pct"], row["temperature_c"], row["humidity_pct"],
-                                  row["light_lux"], row["soil_adc"]), (62, 27.4, 74, 9800, 1556))
+                                  row["light_lux"], row["soil_adc"]), (62, 27.4, 74, None, 1556))
                 measured = datetime.fromisoformat(row["timestamp"])
                 self.assertEqual(measured.utcoffset(), timedelta(0))
                 self.assertLessEqual(measured, datetime.fromisoformat(row["received_at"]))
@@ -100,7 +100,7 @@ class SimulatorRuntimeTests(RuntimeHarness, TestCase):
             saved, = self.assert_new_readings(client, owner, path, before, duplicate, 1)
             self.assertEqual((duplicate["http_attempts"], duplicate["idempotent_responses"]), (2, 1))
             replay_fields = ("sample_id", "timestamp", "device_id", "soil_adc", "soil_moisture_pct",
-                             "temperature_c", "humidity_pct", "light_lux", "quality", "source",
+                             "temperature_c", "humidity_pct", "quality", "source",
                              "calibration_version", "session_id", "scenario_id")
             replay = {key: saved[key] for key in replay_fields}
             before = self.get_history(client, owner, path)
@@ -110,7 +110,7 @@ class SimulatorRuntimeTests(RuntimeHarness, TestCase):
             self.assertEqual((conflict["http_attempts"], conflict["rejected_responses"]), (2, 1))
             self.assert_new_readings(client, owner, path, before, conflict, 1)
 
-            for fault in ("invalid-soil", "invalid-rh", "negative-lux", "missing-field", "invalid-timestamp",
+            for fault in ("invalid-soil", "invalid-rh", "missing-field", "invalid-timestamp",
                           "wrong-device", "source-spoofing"):
                 before = self.get_history(client, owner, path)
                 result = self.scenario(api, token, fault)
@@ -126,7 +126,7 @@ class SimulatorRuntimeTests(RuntimeHarness, TestCase):
             before = self.get_history(client, owner, path)
             with lose_first_acknowledgement(api) as (proxy, observed):
                 timed_out = self.scenario(proxy, token, "normal", additional=(
-                    "--timeout", ".35", "--retry-backoff", ".02", "--max-retries", "2",
+                    "--timeout", "1.5", "--retry-backoff", ".02", "--max-retries", "2",
                 ))
             self.assertEqual([status for _, status in observed], [201, 200])
             self.assertEqual(observed[0][0], observed[1][0])

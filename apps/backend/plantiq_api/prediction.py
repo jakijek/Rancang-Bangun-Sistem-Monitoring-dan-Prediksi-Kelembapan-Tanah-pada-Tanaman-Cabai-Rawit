@@ -30,7 +30,7 @@ class PredictionProvider(Protocol):
 
 class SimulationProvider:
     name = "SIMULATION"
-    version = "1"
+    version = "2"
 
     def forecast(self, sample: Reading, previous: list[Reading]) -> Estimate:
         current = sample.soil_moisture_pct
@@ -48,7 +48,12 @@ class SimulationProvider:
             seconds = (datetime.fromisoformat(sample.timestamp) - datetime.fromisoformat(first.timestamp)).total_seconds()
             if seconds >= 60 and first.soil_moisture_pct is not None:
                 correction = max(-12.0, min(8.0, (current - first.soil_moisture_pct) * HORIZON * 60 / seconds))
-        return Estimate(round(max(0.0, min(100.0, current + correction)), 2))
+        # Bounded simulation inputs. These coefficients are not calibrated on real data.
+        temperature = sample.temperature_c
+        humidity = sample.humidity_pct
+        heat = min(2.0, max(0.0, (temperature - 32.0) * 0.2)) if temperature is not None else 0.0
+        dryness = min(2.0, max(0.0, (55.0 - humidity) * 0.1)) if humidity is not None else 0.0
+        return Estimate(round(max(0.0, min(100.0, current + correction - heat - dryness)), 2))
 
 
 class UnavailableModel:
@@ -69,9 +74,11 @@ def related(session: Session, settings: Settings, sample: Reading | None) -> Pre
     if sample is None:
         return None
     engine = provider(settings)
+    versions = (engine.version, "1") if isinstance(engine, SimulationProvider) else (engine.version,)
     return session.scalar(select(Prediction).where(Prediction.source_reading_id == sample.id,
-        Prediction.model_provider == engine.name, Prediction.provider_version == engine.version,
-        Prediction.forecast_horizon_minutes == HORIZON))
+        Prediction.model_provider == engine.name, Prediction.provider_version.in_(versions),
+        Prediction.forecast_horizon_minutes == HORIZON)
+        .order_by((Prediction.provider_version == engine.version).desc()).limit(1))
 
 
 def generate(session: Session, settings: Settings, sample: Reading, now: datetime) -> Prediction:

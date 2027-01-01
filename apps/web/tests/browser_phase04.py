@@ -65,7 +65,7 @@ class SettingsRuntime(WebRuntime):
         held[0].continue_()
         self.page.unroute(pattern)
         expect(soil).to_have_value("30")
-        expect(self.q('[name="light_enabled"]')).not_to_be_checked()
+        expect(self.q('[name="light_enabled"]')).to_have_count(0)
         expect(self.q('[data-text="settings-device-id"]')).to_have_text(self.device["device_identifier"])
         expect(self.q("#device-name")).to_have_value(self.device["device_name"])
         initial = self.threshold()
@@ -136,23 +136,18 @@ class SettingsRuntime(WebRuntime):
             ("low-moisture", "soil", "AT_OR_BELOW_THRESHOLD"), ("wet-soil", "soil", "ABOVE_THRESHOLD"),
             ("high-temperature", "temperature", "ABOVE_MAXIMUM"), ("low-temperature", "temperature", "BELOW_MINIMUM"),
             ("high-humidity", "humidity", "ABOVE_MAXIMUM"), ("low-humidity", "humidity", "BELOW_MINIMUM"),
-            ("low-light", "light", "DISABLED"),
         ]:
             self.check_scenario(name, field, expected)
         self.go("settings")
         expect(soil).to_have_value("40")
         self.q('[name="temperature_enabled"]').uncheck()
         self.q('[name="humidity_enabled"]').uncheck()
-        self.q('[name="light_enabled"]').check()
         self.q("#humidity_min_pct").fill("45")
         self.q("#humidity_max_pct").fill("80")
-        self.q("#light_min_lux").fill("10")
-        self.q("#light_max_lux").fill("25000")
         prior = self.api("latest")["latest_valid"]
         toggled = self.save_settings()
         self.assertEqual(self.api("latest")["latest_valid"], prior)
-        self.assertEqual(self.api("latest")["threshold_status"]["light"]["status"], "BELOW_MINIMUM")
-        expect(second.locator("#light_min_lux")).to_have_value("10")
+        self.assertEqual(self.api("latest")["threshold_status"]["light"]["status"], "DISABLED")
         self.q("#plant-name").fill("  <b>Cabai uji</b>  ")
         self.q('#plant-settings [type="submit"]').click()
         expect(self.q("#plant-settings [data-feedback]")).to_have_text("Pengaturan tersimpan.")
@@ -171,8 +166,6 @@ class SettingsRuntime(WebRuntime):
         expect(self.q("#view h1")).to_have_text("<b>Cabai uji</b>")
         self.assertFalse(self.q("#view h1 b").count())
         self.check_scenario("high-temperature", "temperature", "DISABLED")
-        self.check_scenario("high-light", "light", "ABOVE_MAXIMUM")
-        self.check_scenario("low-light", "light", "BELOW_MINIMUM")
         before_duplicate = self.api("readings", limit=100)["items"]
         self.check_scenario("duplicate", "soil", "ABOVE_THRESHOLD")
         self.assertEqual(len(self.api("readings", limit=100)["items"]), len(before_duplicate) + 1)
@@ -232,7 +225,7 @@ class SettingsRuntime(WebRuntime):
         label = {"AT_OR_BELOW_THRESHOLD": "di bawah ambang", "ABOVE_THRESHOLD": "Di atas ambang",
                  "ABOVE_MAXIMUM": "Di atas maksimum", "BELOW_MINIMUM": "Di bawah minimum",
                  "DISABLED": "Batas nonaktif", "UNKNOWN": "Status belum diketahui"}[expected]
-        metric = {"soil": "soil_moisture_pct", "temperature": "temperature_c", "humidity": "humidity_pct", "light": "light_lux"}[field]
+        metric = {"soil": "soil_moisture_pct", "temperature": "temperature_c", "humidity": "humidity_pct"}[field]
         expect(self.q(f'[data-metric="{metric}"] .metric-limit')).to_contain_text(label)
         print(name, actual, "sample", row["id"], flush=True)
 

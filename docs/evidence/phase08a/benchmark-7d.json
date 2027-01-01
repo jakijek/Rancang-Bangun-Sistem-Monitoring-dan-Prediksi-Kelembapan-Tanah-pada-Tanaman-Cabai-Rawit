@@ -1,0 +1,24 @@
+[
+  {
+    "requests": 2016,
+    "warmup": 12,
+    "failed": 0,
+    "replays": 1,
+    "duplicate_rows": 0,
+    "predictions_including_warmup": 2028,
+    "database_bytes": 1961984,
+    "ingest_ms": {
+      "p50": 81.01,
+      "p95": 192.1,
+      "p99": 372.51,
+      "max": 1159.12
+    },
+    "latest_ms": {
+      "p50": 35.78,
+      "p95": 67.08,
+      "p99": 75.66,
+      "max": 75.66
+    },
+    "concurrent_clients": 1
+  }
+]

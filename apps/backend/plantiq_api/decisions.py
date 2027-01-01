@@ -17,6 +17,8 @@ from .decision_schemas import (
 from .errors import ApiError
 from .inventory import owned_device, owned_plant
 from .models import Device, Plant, Reading, ThresholdSetting
+from .mobile import stage as stage_android, watering_view
+from .mobile_models import MobileWatering
 from .telegram_accounts import stage_alert
 from .thresholds import configuration, evaluate
 
@@ -143,7 +145,8 @@ def emit(session: Session, plant: Plant, config: ThresholdSetting, stamp: str, s
     session.flush()
     prefs = preferences(session, plant.id)
     for channel, enabled in (("TELEGRAM", prefs.telegram_enabled), ("ANDROID_PUSH", prefs.android_push_enabled)):
-        if channel == "ANDROID_PUSH" and event_type in TELEGRAM_EVENTS:
+        if channel == "ANDROID_PUSH" and event_type in TELEGRAM_EVENTS and not (
+                parameter == "device" and session.info["settings"].android_push_enabled):
             continue
         outbox = DeliveryOutbox(
             event_id=event.id, channel=channel, recipient_reference=plant.owner_id,
@@ -154,6 +157,8 @@ def emit(session: Session, plant: Plant, config: ThresholdSetting, stamp: str, s
         session.add(outbox)
         if enabled and channel == "TELEGRAM":
             stage_alert(session, event, outbox)
+        if enabled and channel == "ANDROID_PUSH":
+            stage_android(session, session.info["settings"], event, outbox)
 
 
 def pending_log(session: Session, plant_id: int) -> WateringLog | None:
@@ -185,7 +190,7 @@ def transition(session: Session, settings: Settings, plant: Plant, config: Thres
     ))}
     statuses = evaluate(config, current)
     desired = {"soil": decision.status, "temperature": statuses.temperature.status,
-               "humidity": statuses.humidity.status, "light": statuses.light.status}
+               "humidity": statuses.humidity.status}
     for parameter, status in desired.items():
         episode = active.get(parameter)
         event_type = None
@@ -237,11 +242,26 @@ def process_job(session: Session, settings: Settings, job: PredictionJob, now: d
             process_sample(session, settings, session.get(Reading, job.reading_id), now)
             session.delete(job)
     except Exception:
-        # Keep the accepted ingest and retry only the durable processing job.
-        job.attempts += 1
-        job.last_error = "PREDICTION_PROCESSING_FAILED"
-        job.next_attempt_at = utc_text(now + timedelta(seconds=2 ** min(job.attempts, 8)))
-        log.warning("prediction_processing_failed reading_id=%s attempts=%s", job.reading_id, job.attempts)
+        schedule_retry(job, now)
+
+
+def process_new_sample(session: Session, settings: Settings, reading: Reading, now: datetime) -> None:
+    reading_id = reading.id
+    try:
+        with session.begin_nested():
+            process_sample(session, settings, reading, now)
+    except Exception:
+        # The reading and either its results or its retry job commit together.
+        job = PredictionJob(reading_id=reading_id, attempts=0)
+        schedule_retry(job, now)
+        session.add(job)
+
+
+def schedule_retry(job: PredictionJob, now: datetime) -> None:
+    job.attempts += 1
+    job.last_error = "PREDICTION_PROCESSING_FAILED"
+    job.next_attempt_at = utc_text(now + timedelta(seconds=2 ** min(job.attempts, 8)))
+    log.warning("prediction_processing_failed reading_id=%s attempts=%s", job.reading_id, job.attempts)
 
 
 def process_due(db: Database, settings: Settings) -> None:
@@ -266,7 +286,10 @@ def settings_changed(session: Session, settings: Settings, plant: Plant, config:
 def record_watering(db: Database, settings: Settings, owner: int, plant_id: int,
                     payload: WateringInput) -> tuple[WateringView, bool]:
     with db.session(write=True) as session:
-        return record_watering_in_session(session, settings, owner, plant_id, payload, recorded_via="WEB")
+        row, created = record_watering_in_session(session, settings, owner, plant_id, payload, recorded_via="WEB")
+        if not created and session.get(MobileWatering, row.id) is not None:
+            raise ApiError(409, "WATERING_KEY_CONFLICT", "This key belongs to a different recording channel.")
+        return row, created
 
 
 def record_watering_in_session(session: Session, settings: Settings, owner: int, plant_id: int,
@@ -338,7 +361,9 @@ def watering(db: Database, owner: int, plant_id: int, limit: int, offset: int) -
         session.connection().exec_driver_sql("BEGIN")
         owned_plant(session, owner, plant_id)
         query = select(WateringLog).where(WateringLog.plant_id == plant_id).order_by(WateringLog.id.desc())
-        return WateringPage(**page_rows(session, query, limit, offset), pending=pending_log(session, plant_id))
+        page = page_rows(session, query, limit, offset)
+        page["items"] = [watering_view(session, row) for row in page["items"]]
+        return WateringPage(**page, pending=watering_view(session, pending_log(session, plant_id)))
 
 
 def notifications(db: Database, owner: int, plant_id: int, limit: int, offset: int) -> NotificationsPage:

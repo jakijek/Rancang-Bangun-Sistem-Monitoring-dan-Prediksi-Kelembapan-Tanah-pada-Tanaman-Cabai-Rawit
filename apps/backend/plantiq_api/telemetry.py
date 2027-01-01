@@ -3,17 +3,19 @@ from datetime import UTC, datetime, timedelta
 import hashlib
 import json
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .config import Mode, Settings
-from .decision_models import PredictionJob
-from .decisions import process_job
+from .decisions import process_new_sample
 from .database import Database, utc_text
 from .errors import ApiError
 from .inventory import owned_device, owned_plant
 from .models import Device, Plant, Reading, User
-from .schemas import DeviceCapabilities, DeviceState, HistoryView, LatestView, ReadingInput, ReadingState, ReadingView
+from .schemas import (
+    DeviceCapabilities, DeviceState, HistoryView, LatestView, MetricStatistics, ReadingInput, ReadingState,
+    ReadingView, StatisticsView,
+)
 from .security import TOKEN_PATTERN, token_hash
 from .thresholds import configuration, evaluate
 
@@ -84,10 +86,7 @@ def ingest(db: Database, settings: Settings, token: str | None, payload: Reading
             raise ApiError(409, "SAMPLE_CONFLICT", "This device has already used the sample ID for different telemetry.")
         device.last_seen_at = max(received, device.last_seen_at or received)
         if created and reading.quality == "VALID":
-            job = PredictionJob(reading_id=reading.id, attempts=0, next_attempt_at=received)
-            session.add(job)
-            session.flush()
-            process_job(session, settings, job, now)
+            process_new_sample(session, settings, reading, now)
         return reading_view(reading), created
 
 
@@ -170,9 +169,7 @@ def latest(db: Database, settings: Settings, owner_id: int, plant_id: int,
         )
 
 
-def history(db: Database, owner_id: int, plant_id: int, limit: int, offset: int,
-            start: datetime | None = None, end: datetime | None = None,
-            device_id: int | None = None) -> HistoryView:
+def reading_range(query, start: datetime | None, end: datetime | None):
     try:
         lower = utc_text(start) if start is not None else None
         upper = utc_text(end) if end is not None else None
@@ -180,13 +177,34 @@ def history(db: Database, owner_id: int, plant_id: int, limit: int, offset: int,
         raise ApiError(422, "INVALID_RANGE", "Filter timestamps must convert to UTC.") from None
     if lower is not None and upper is not None and lower > upper:
         raise ApiError(422, "INVALID_RANGE", "start must be no later than end.")
+    if lower is not None:
+        query = query.where(Reading.timestamp >= lower)
+    if upper is not None:
+        query = query.where(Reading.timestamp <= upper)
+    return query
+
+
+def history(db: Database, owner_id: int, plant_id: int, limit: int, offset: int,
+            start: datetime | None = None, end: datetime | None = None,
+            device_id: int | None = None) -> HistoryView:
     with db.session() as session:
-        query = monitoring_scope(session, owner_id, plant_id, device_id)
-        if lower is not None:
-            query = query.where(Reading.timestamp >= lower)
-        if upper is not None:
-            query = query.where(Reading.timestamp <= upper)
+        query = reading_range(monitoring_scope(session, owner_id, plant_id, device_id), start, end)
         rows = session.scalars(query.order_by(Reading.timestamp.desc(), Reading.id.desc())
                                .offset(offset).limit(limit + 1)).all()
         return HistoryView(items=[reading_view(row) for row in rows[:limit]], limit=limit, offset=offset,
                            has_more=len(rows) > limit)
+
+
+def statistics(db: Database, mode: Mode, owner_id: int, plant_id: int,
+               start: datetime | None, end: datetime | None, device_id: int | None) -> StatisticsView:
+    with db.session() as session:
+        scope = reading_range(monitoring_scope(session, owner_id, plant_id, device_id), start, end)
+        scope = scope.where(Reading.quality == "VALID", Reading.source == mode.source)
+        columns = (Reading.soil_moisture_pct, Reading.temperature_c, Reading.humidity_pct)
+        aggregates = [aggregate(column) for column in columns for aggregate in (func.min, func.max, func.avg)]
+        valid_count, *values = session.execute(scope.with_only_columns(func.count(Reading.id), *aggregates)).one()
+        metrics = {
+            column.key: MetricStatistics(minimum=values[index], maximum=values[index + 1], average=values[index + 2])
+            for index, column in zip(range(0, len(values), 3), columns, strict=True)
+        }
+        return StatisticsView(source=mode.source, valid_count=valid_count, **metrics)

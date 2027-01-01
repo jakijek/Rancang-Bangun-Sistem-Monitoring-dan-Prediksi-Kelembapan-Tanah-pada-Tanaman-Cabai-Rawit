@@ -1,0 +1,68 @@
+[
+  {
+    "requests": 288,
+    "warmup": 12,
+    "failed": 0,
+    "replays": 1,
+    "duplicate_rows": 0,
+    "predictions_including_warmup": 300,
+    "database_bytes": 516096,
+    "ingest_ms": {
+      "p50": 118.42,
+      "p95": 253.77,
+      "p99": 330.06,
+      "max": 489.83
+    },
+    "latest_ms": {
+      "p50": 54.0,
+      "p95": 116.12,
+      "p99": 154.56,
+      "max": 154.56
+    },
+    "concurrent_clients": 1
+  },
+  {
+    "requests": 288,
+    "warmup": 12,
+    "failed": 0,
+    "replays": 1,
+    "duplicate_rows": 0,
+    "predictions_including_warmup": 300,
+    "database_bytes": 516096,
+    "ingest_ms": {
+      "p50": 106.77,
+      "p95": 231.51,
+      "p99": 381.71,
+      "max": 564.48
+    },
+    "latest_ms": {
+      "p50": 50.14,
+      "p95": 107.3,
+      "p99": 197.37,
+      "max": 197.37
+    },
+    "concurrent_clients": 1
+  },
+  {
+    "requests": 288,
+    "warmup": 12,
+    "failed": 0,
+    "replays": 1,
+    "duplicate_rows": 0,
+    "predictions_including_warmup": 300,
+    "database_bytes": 516096,
+    "ingest_ms": {
+      "p50": 110.72,
+      "p95": 241.13,
+      "p99": 298.6,
+      "max": 320.16
+    },
+    "latest_ms": {
+      "p50": 42.31,
+      "p95": 70.47,
+      "p99": 102.68,
+      "max": 102.68
+    },
+    "concurrent_clients": 1
+  }
+]

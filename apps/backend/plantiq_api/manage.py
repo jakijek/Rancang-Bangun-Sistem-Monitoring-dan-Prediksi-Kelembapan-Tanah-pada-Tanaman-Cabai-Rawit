@@ -27,6 +27,7 @@ def main() -> int:
     disable.add_argument("--username", required=True)
     commands.add_parser("serve", help="Start the configured Phase 01 API.")
     commands.add_parser("telegram", help="Run the configured Telegram polling and delivery worker.")
+    commands.add_parser("android-push", help="Run the Android notification worker.")
     args = parser.parse_args()
 
     try:
@@ -43,6 +44,10 @@ def main() -> int:
                 print(f"{settings.app_mode.value} schema version {version:04d}.")
             elif args.command == "telegram":
                 from .telegram_worker import run
+                database.require_current()
+                return run(database, settings)
+            elif args.command == "android-push":
+                from .android_push import run
                 database.require_current()
                 return run(database, settings)
             else:

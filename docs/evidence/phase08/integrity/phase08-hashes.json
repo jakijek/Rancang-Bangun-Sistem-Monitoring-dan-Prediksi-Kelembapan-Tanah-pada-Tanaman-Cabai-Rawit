@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "prototypes/PlantIQ_Obsidian_Champagne(2).html",
+      "before": "21425ca2022427f185929af8648c997680e28c97a816ec7b560a49f2f6cb2ea0",
+      "after": "21425ca2022427f185929af8648c997680e28c97a816ec7b560a49f2f6cb2ea0",
+      "result": "MATCH"
+    },
+    {
+      "path": "prototypes/PlantIQ_APK_Prototype(2).html",
+      "before": "5787af737a24d99b429c8ab259a15b771823e13f9af2e56a41e184f7151381aa",
+      "after": "5787af737a24d99b429c8ab259a15b771823e13f9af2e56a41e184f7151381aa",
+      "result": "MATCH"
+    },
+    {
+      "path": "prototypes/manifest.json",
+      "before": "0fe7d8c98f52151779eccb93720dc4b4d8bd5f71946e072ceebcc234e0fd4f6d",
+      "after": "0fe7d8c98f52151779eccb93720dc4b4d8bd5f71946e072ceebcc234e0fd4f6d",
+      "result": "MATCH"
+    },
+    {
+      "path": "data/plantiq_simulation.sqlite3",
+      "before": "1575e79fc988fdc80fa54525daca649f5814958f8f49ea9225a1012f7f639ef6",
+      "after": "1575e79fc988fdc80fa54525daca649f5814958f8f49ea9225a1012f7f639ef6",
+      "result": "MATCH"
+    }
+  ],
+  "unchanged_web_files": 25,
+  "debug_apk_audit": {
+    "asset_entries": 4,
+    "bundled_javascript": false,
+    "secret_pattern_matches": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "plant_id": 1,
+  "reading_id": 81,
+  "source": "SIMULASI",
+  "measured_at_utc": "2027-01-01T10:29:42.386395Z",
+  "soil_moisture_pct": 62.0,
+  "temperature_c": 27.4,
+  "humidity_pct": 74.0,
+  "telegram_shows_three_parameters": true,
+  "provider": "SIMULATION"
+}

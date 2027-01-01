@@ -27,7 +27,7 @@ const labels = row => row && typeof row.device_id === 'string';
 function reading(row) {
   check(labels(row) && id(row.id) && id(row.plant_id) && date(row.timestamp) && date(row.received_at) &&
     typeof row.sample_id === 'string' && ['VALID', 'INVALID'].includes(row.quality) &&
-    ['soil_moisture_pct', 'temperature_c', 'humidity_pct', 'light_lux', 'soil_adc'].every(
+    ['soil_moisture_pct', 'temperature_c', 'humidity_pct', 'soil_adc'].every(
       field => row[field] == null || Number.isFinite(row[field])
     ));
   return row;
@@ -98,8 +98,8 @@ export function createAPI({base, token, unauthorised, timeout = 8000, transport 
       const config = await request(plantPath(plant) + '/thresholds', {signal});
       check(config?.plant_id === plant && id(config.config_version) &&
         ['soil_min_pct', 'temperature_min_c', 'temperature_max_c', 'humidity_min_pct', 'humidity_max_pct',
-          'light_min_lux', 'light_max_lux'].every(field => Number.isFinite(config[field])) &&
-        ['temperature_enabled', 'humidity_enabled', 'light_enabled'].every(field => typeof config[field] === 'boolean'));
+          ].every(field => Number.isFinite(config[field])) &&
+        ['temperature_enabled', 'humidity_enabled'].every(field => typeof config[field] === 'boolean'));
       return config;
     },
     saveThresholds: (plant, body, signal) => request(plantPath(plant) + '/thresholds', {method: 'PUT', body, signal}),

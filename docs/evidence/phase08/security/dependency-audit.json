@@ -1,0 +1,1047 @@
+{
+  "npm_before": {
+    "info": 0,
+    "low": 0,
+    "moderate": 18,
+    "high": 4,
+    "critical": 0,
+    "total": 22
+  },
+  "npm_after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "npm_after_scope": "installed lockfile",
+  "npm_findings": [
+    {
+      "package": "@expo/cli",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/expo/node_modules/@expo/cli",
+          "version": "54.0.28",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo/node_modules/@expo/cli",
+          "version": "54.0.28",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config",
+        "@expo/config-plugins",
+        "@expo/metro-config",
+        "@expo/prebuild-config",
+        "glob",
+        "minimatch"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "@expo/config",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@expo/config",
+          "version": "12.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@expo/config",
+          "version": "12.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config-plugins",
+        "glob"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "@expo/config-plugins",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@expo/config-plugins",
+          "version": "54.0.6",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@expo/config-plugins",
+          "version": "54.0.6",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "glob"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "@expo/fingerprint",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@expo/fingerprint",
+          "version": "0.15.5",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@expo/fingerprint",
+          "version": "0.15.5",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "glob",
+        "minimatch"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "@expo/metro-config",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/expo/node_modules/@expo/metro-config",
+          "version": "54.0.17",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo/node_modules/@expo/metro-config",
+          "version": "54.0.17",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config",
+        "glob"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "@expo/prebuild-config",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@expo/prebuild-config",
+          "version": "54.0.9",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@expo/prebuild-config",
+          "version": "54.0.9",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config",
+        "@expo/config-plugins"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "css-select",
+      "severity": "high",
+      "classification": "mobile JS runtime",
+      "before": [
+        {
+          "path": "node_modules/css-select",
+          "version": "5.2.2",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/css-select",
+          "version": "7.0.0",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "css-what",
+        "domutils"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "css-what",
+      "severity": "moderate",
+      "classification": "mobile JS runtime",
+      "before": [
+        {
+          "path": "node_modules/css-what",
+          "version": "6.2.2",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/css-what",
+          "version": "8.1.0",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-4x64-245j-54h4",
+          "range": ">=3.0.0 <8.1.0",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-4x64-245j-54h4"
+        },
+        {
+          "id": "GHSA-2xp8-p559-r942",
+          "range": ">=2.0.0 <8.1.0",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-2xp8-p559-r942"
+        },
+        {
+          "id": "GHSA-9j36-46c5-8qff",
+          "range": ">=3.0.0 <8.1.0",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-9j36-46c5-8qff"
+        }
+      ],
+      "transitive_chains": [],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "domutils",
+      "severity": "high",
+      "classification": "mobile JS runtime",
+      "before": [
+        {
+          "path": "node_modules/domutils",
+          "version": "3.2.2",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/domutils",
+          "version": "4.1.2",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-42h4-gpjh-8xhf",
+          "range": ">=1.3.0 <=4.0.2",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf"
+        },
+        {
+          "id": "GHSA-qx47-vpjg-465w",
+          "range": ">=3.1.0 <=4.0.2",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-qx47-vpjg-465w"
+        },
+        {
+          "id": "GHSA-f3vc-4w2g-4762",
+          "range": ">=1.1.0 <=4.0.2",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-f3vc-4w2g-4762"
+        },
+        {
+          "id": "GHSA-5pwf-qwq7-cwxj",
+          "range": ">=1.0.0 <=4.0.2",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj"
+        },
+        {
+          "id": "GHSA-pvqx-4ghw-x6gp",
+          "range": ">=1.5.0 <=4.0.2",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp"
+        },
+        {
+          "id": "GHSA-67qx-9g9r-35qr",
+          "range": ">=2.8.0 <=4.0.2",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-67qx-9g9r-35qr"
+        }
+      ],
+      "transitive_chains": [],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo",
+          "version": "54.0.38",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo",
+          "version": "54.0.38",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/cli",
+        "@expo/config",
+        "@expo/config-plugins",
+        "@expo/fingerprint",
+        "@expo/metro-config",
+        "expo-asset",
+        "expo-constants"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-asset",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo/node_modules/expo-asset",
+          "version": "12.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo/node_modules/expo-asset",
+          "version": "12.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "expo-constants"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-constants",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo-constants",
+          "version": "18.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-constants",
+          "version": "18.0.14",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-dev-client",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo-dev-client",
+          "version": "6.0.21",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-dev-client",
+          "version": "6.0.21",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "expo-dev-launcher",
+        "expo-manifests"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-dev-launcher",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/expo-dev-launcher",
+          "version": "6.0.21",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-dev-launcher",
+          "version": "6.0.21",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "expo-manifests"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-manifests",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/expo-manifests",
+          "version": "1.0.11",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-manifests",
+          "version": "1.0.11",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/config"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-notifications",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo-notifications",
+          "version": "0.32.17",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-notifications",
+          "version": "0.32.17",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "expo-constants"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "expo-splash-screen",
+      "severity": "moderate",
+      "classification": "Expo/native package with transitive toolchain finding",
+      "before": [
+        {
+          "path": "node_modules/expo-splash-screen",
+          "version": "31.0.13",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/expo-splash-screen",
+          "version": "31.0.13",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "@expo/prebuild-config"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "glob",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@react-native/codegen/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/glob",
+          "version": "13.0.7",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/react-native/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/rimraf/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/test-exclude/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@react-native/codegen/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/glob",
+          "version": "15.0.21",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/react-native/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/rimraf/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/test-exclude/node_modules/glob",
+          "version": "7.2.3",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-qxr8-q827-836c",
+          "range": ">=13.0.5 <=14.0.5",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-qxr8-q827-836c"
+        },
+        {
+          "id": "GHSA-ph72-6qx5-m2gq",
+          "range": ">=10.4.0 <=15.0.4",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-ph72-6qx5-m2gq"
+        },
+        {
+          "id": "GHSA-w4g8-mp59-hhc3",
+          "range": ">=9.2.0 <15.0.14",
+          "severity": "low",
+          "source": "https://github.com/advisories/GHSA-w4g8-mp59-hhc3"
+        }
+      ],
+      "transitive_chains": [
+        "minimatch"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "image-size",
+      "severity": "high",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/image-size",
+          "version": "1.2.1",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/image-size",
+          "version": "2.0.3",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5p2g-fcmc-qvqq",
+          "range": ">=1.2.0 <=2.0.2",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-5p2g-fcmc-qvqq"
+        },
+        {
+          "id": "GHSA-w3rx-r6r6-pgpr",
+          "range": ">=0.6.3 <=2.0.2",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-w3rx-r6r6-pgpr"
+        }
+      ],
+      "transitive_chains": [],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "minimatch",
+      "severity": "moderate",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/@eslint/config-array/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/@eslint/eslintrc/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/@react-native/codegen/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+          "version": "11.0.31",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/eslint-plugin-import/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/eslint-plugin-react/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/eslint/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/expo/node_modules/minimatch",
+          "version": "9.0.9",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/minimatch",
+          "version": "10.2.6",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/react-native/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/rimraf/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/test-exclude/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/@eslint/config-array/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/@eslint/eslintrc/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/@react-native/codegen/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/eslint-plugin-import/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/eslint-plugin-react/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/eslint/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": true
+        },
+        {
+          "path": "node_modules/minimatch",
+          "version": "11.0.33",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/react-native/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/rimraf/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        },
+        {
+          "path": "node_modules/test-exclude/node_modules/minimatch",
+          "version": "3.1.5",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "range": ">=7.0.0 <11.0.1",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "range": ">=7.4.0 <=11.0.7",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+        }
+      ],
+      "transitive_chains": [],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "react-native-svg",
+      "severity": "moderate",
+      "classification": "mobile JS runtime",
+      "before": [
+        {
+          "path": "node_modules/react-native-svg",
+          "version": "15.12.1",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/react-native-svg",
+          "version": "15.12.1",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [],
+      "transitive_chains": [
+        "css-select"
+      ],
+      "post_audit": "CLEARED"
+    },
+    {
+      "package": "tar",
+      "severity": "high",
+      "classification": "build/development tooling",
+      "before": [
+        {
+          "path": "node_modules/tar",
+          "version": "7.5.24",
+          "npm_dev_only": false
+        }
+      ],
+      "after": [
+        {
+          "path": "node_modules/tar",
+          "version": "8.2.4",
+          "npm_dev_only": false
+        }
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-25mm-r35j-6hgm",
+          "range": ">=7.5.22 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-25mm-r35j-6hgm"
+        },
+        {
+          "id": "GHSA-mhqm-9wj8-w7r4",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4"
+        },
+        {
+          "id": "GHSA-jmj2-9c5q-vw73",
+          "range": ">=7.5.5 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73"
+        },
+        {
+          "id": "GHSA-hqgx-p3r3-2cfg",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg"
+        },
+        {
+          "id": "GHSA-gvrf-jx37-rjv5",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5"
+        },
+        {
+          "id": "GHSA-6wwr-g865-f46r",
+          "range": ">=7.5.22 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-6wwr-g865-f46r"
+        },
+        {
+          "id": "GHSA-4pf9-5fpx-xmr6",
+          "range": ">=7.5.5 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6"
+        },
+        {
+          "id": "GHSA-3wwj-8j6r-q339",
+          "range": ">=7.5.5 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-3wwj-8j6r-q339"
+        },
+        {
+          "id": "GHSA-98v3-7xjr-fg83",
+          "range": ">=7.5.22 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-98v3-7xjr-fg83"
+        },
+        {
+          "id": "GHSA-wpwg-r92p-fjjh",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh"
+        },
+        {
+          "id": "GHSA-rgjp-p5j7-w36x",
+          "range": ">=7.5.0 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x"
+        },
+        {
+          "id": "GHSA-qv2w-fc3h-pm27",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27"
+        },
+        {
+          "id": "GHSA-p96f-8xj2-g85p",
+          "range": ">=7.0.0 <8.0.0",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-p96f-8xj2-g85p"
+        },
+        {
+          "id": "GHSA-mpg7-vg3p-wc3m",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m"
+        },
+        {
+          "id": "GHSA-ffhw-4r4q-5cwv",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv"
+        },
+        {
+          "id": "GHSA-7c32-79xj-j3jp",
+          "range": "<8.0.2",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-7c32-79xj-j3jp"
+        },
+        {
+          "id": "GHSA-72fp-85cc-g945",
+          "range": ">=7.5.22 <8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-72fp-85cc-g945"
+        },
+        {
+          "id": "GHSA-xm6h-2993-3ch9",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-xm6h-2993-3ch9"
+        },
+        {
+          "id": "GHSA-9hmx-4f52-v64x",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-9hmx-4f52-v64x"
+        },
+        {
+          "id": "GHSA-5qxq-cgm8-6j7r",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r"
+        },
+        {
+          "id": "GHSA-343g-5v7x-x325",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-343g-5v7x-x325"
+        },
+        {
+          "id": "GHSA-9239-v992-p74f",
+          "range": "<8.0.0",
+          "severity": "high",
+          "source": "https://github.com/advisories/GHSA-9239-v992-p74f"
+        },
+        {
+          "id": "GHSA-hjrx-998g-jwmr",
+          "range": "<8.1.1",
+          "severity": "low",
+          "source": "https://github.com/advisories/GHSA-hjrx-998g-jwmr"
+        },
+        {
+          "id": "GHSA-9pfw-68pj-348w",
+          "range": "<=8.1.2",
+          "severity": "low",
+          "source": "https://github.com/advisories/GHSA-9pfw-68pj-348w"
+        },
+        {
+          "id": "GHSA-2h56-6pjq-xv8m",
+          "range": "<=8.1.5",
+          "severity": "low",
+          "source": "https://github.com/advisories/GHSA-2h56-6pjq-xv8m"
+        },
+        {
+          "id": "GHSA-5vw7-xqq4-x9hg",
+          "range": ">=7.0.0 <8.1.4",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg"
+        },
+        {
+          "id": "GHSA-5mp5-f8vr-fwgg",
+          "range": "<=8.0.3",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg"
+        },
+        {
+          "id": "GHSA-qm2x-gh7j-rqqf",
+          "range": "<=8.0.2",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+        },
+        {
+          "id": "GHSA-8282-h5g3-523j",
+          "range": "<=8.0.4",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-8282-h5g3-523j"
+        },
+        {
+          "id": "GHSA-844h-fxvq-x544",
+          "range": "<=8.0.4",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-844h-fxvq-x544"
+        },
+        {
+          "id": "GHSA-p4w4-63wp-74wq",
+          "range": "<=8.0.4",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-p4w4-63wp-74wq"
+        },
+        {
+          "id": "GHSA-fv35-hr65-fh5c",
+          "range": ">=6.1.9 <8.0.0",
+          "severity": "moderate",
+          "source": "https://github.com/advisories/GHSA-fv35-hr65-fh5c"
+        },
+        {
+          "id": "GHSA-q375-c72j-q2hj",
+          "range": "<=8.2.0",
+          "severity": "low",
+          "source": "https://github.com/advisories/GHSA-q375-c72j-q2hj"
+        }
+      ],
+      "transitive_chains": [],
+      "post_audit": "CLEARED"
+    }
+  ],
+  "python_before": {
+    "total_packages": 27,
+    "findings": [
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-1795",
+        "25.3"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-1796",
+        "26.0"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-196",
+        "26.1.2"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-2875",
+        "26.1"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-2876",
+        "26.1"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-3721",
+        "26.2"
+      ],
+      [
+        "pip",
+        "25.2",
+        "PYSEC-2026-3721",
+        "26.2.0"
+      ]
+    ]
+  },
+  "python_after": {
+    "total_packages": 27,
+    "findings": []
+  }
+}

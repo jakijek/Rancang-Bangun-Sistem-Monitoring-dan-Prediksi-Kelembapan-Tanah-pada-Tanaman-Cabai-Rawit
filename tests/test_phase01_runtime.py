@@ -16,6 +16,7 @@ from phase01_support import V1, reading, temporary_settings
 from plantiq_api.security import issue_token
 
 BACKEND = Path(__file__).resolve().parents[1] / "apps" / "backend"
+PROCESS_STARTUP_TIMEOUT = 60
 SERVER = """
 import sys
 import threading
@@ -56,7 +57,7 @@ class RuntimeAcceptanceTests(TestCase):
     def run_cli(self, *args, code=None):
         entry = ["-c", code] if code is not None else ["-m", "plantiq_api.manage"]
         result = subprocess.run([sys.executable, "-B", *entry, *args], env=self.env,
-                                capture_output=True, text=True, timeout=15)
+                                capture_output=True, text=True, timeout=PROCESS_STARTUP_TIMEOUT)
         self.assertNotIn(self.password, result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0)
         return result.stdout.strip()
@@ -80,7 +81,7 @@ class RuntimeAcceptanceTests(TestCase):
             worker.start()
             try:
                 try:
-                    address = events.get(timeout=15)
+                    address = events.get(timeout=PROCESS_STARTUP_TIMEOUT)
                 except Empty:
                     self.fail("Uvicorn did not report startup in time")
                 self.assertIsNotNone(address)
@@ -111,8 +112,8 @@ class RuntimeAcceptanceTests(TestCase):
         return {"Authorization": f"Bearer {payload['access_token']}"}
 
     def test_actual_http_simulation_acceptance_and_restart(self):
-        self.assertEqual(self.run_cli("migrate"), "SIMULATION schema version 0004.")
-        self.assertEqual(self.run_cli("migrate"), "SIMULATION schema version 0004.")
+        self.assertEqual(self.run_cli("migrate"), "SIMULATION schema version 0006.")
+        self.assertEqual(self.run_cli("migrate"), "SIMULATION schema version 0006.")
         for username in ("runtime-owner", "runtime-other"):
             self.assertEqual(self.run_cli("create-user", "--username", username, "--display-name", "Fixture",
                                           code=PROVISION), "User provisioned.")

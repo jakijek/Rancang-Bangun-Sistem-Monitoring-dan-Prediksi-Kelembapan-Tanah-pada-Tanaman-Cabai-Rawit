@@ -43,12 +43,9 @@ class Generator:
         soil = clamp(values.soil_moisture_pct + self.random.uniform(-1, 1) * noise, 0, 100, 2)
         temperature = clamp(values.temperature_c + self.random.uniform(-0.5, 0.5) * noise, -40, 125, 2)
         humidity = clamp(values.humidity_pct + self.random.uniform(-1, 1) * noise, 0, 100, 2)
-        lux = clamp(values.light_lux * (1 + self.random.uniform(-0.01, 0.01) * noise), 0, 1_000_000, 1)
-        if self.config.scenario == "low-light":
-            lux = min(lux, 5.0)
         return {
             "soil_adc": round((100 - soil) * 4095 / 100), "soil_moisture_pct": soil,
-            "temperature_c": temperature, "humidity_pct": humidity, "light_lux": lux,
+            "temperature_c": temperature, "humidity_pct": humidity,
         }
 
     def sample(self, sequence: int, measured_at: datetime) -> Sample:

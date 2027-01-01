@@ -2,7 +2,7 @@
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationInfo, field_serializer, field_validator
 
 
 Version = Annotated[int, Field(strict=True, ge=1, le=2**53 - 1)]
@@ -22,14 +22,16 @@ class ThresholdValues(BaseModel):
     humidity_min_pct: HumidityLimit
     humidity_max_pct: HumidityLimit
     humidity_enabled: StrictBool
-    light_min_lux: LuxLimit
-    light_max_lux: LuxLimit
-    light_enabled: StrictBool
+    light_min_lux: LuxLimit | None = Field(default=None, deprecated=True)
+    light_max_lux: LuxLimit | None = Field(default=None, deprecated=True)
+    light_enabled: StrictBool | None = Field(default=None, deprecated=True)
 
     @field_validator("temperature_min_c", "temperature_max_c", "humidity_min_pct", "humidity_max_pct",
                      "light_min_lux", "light_max_lux")
     @classmethod
-    def precision_and_order(cls, value: float, info: ValidationInfo) -> float:
+    def precision_and_order(cls, value: float | None, info: ValidationInfo) -> float | None:
+        if value is None:
+            return None
         field = info.field_name
         scaled = Decimal(str(value)) * (1 if field.startswith("light_") else 10)
         if scaled != scaled.to_integral_value():
@@ -56,6 +58,10 @@ class ThresholdView(ThresholdValues):
     config_version: Version
     created_at: str
     updated_at: str
+
+    @field_serializer("light_enabled")
+    def retired_light_flag(self, _historical_value: bool | None) -> bool:
+        return False
 
 
 class SoilStatus(BaseModel):

@@ -1,8 +1,10 @@
 # Simulasi PlantIQ
 
+Rencana perangkat aktif Phase 08A memakai DHT22/AM2302. Simulator tetap menghasilkan suhu dan RH generik mengikuti kontrak yang sama. Interval lima menit nominal dan interval demo dipakai untuk uji software. Interval pembacaan fisik serta karakteristik modul hanya diuji pada Phase 10.
+
 ## Implementasi Phase 02
 
-Virtual ESP32 adalah external client Python. CLI memilih skenario, generator menghasilkan empat parameter dan raw ADC simulasi, lalu runner mengirim ke REST API FastAPI Phase 01. Backend memverifikasi perangkat VIRTUAL dan menulis hanya ke SQLite SIMULASI. Simulator tidak memuat ORM backend atau membuka database. Latest dan history dibaca memakai akun pemilik. [Kontrak API](API_CONTRACT.md) · [Panduan CLI](../simulator/README.md)
+Virtual ESP32 adalah external client Python. CLI memilih skenario, generator menghasilkan tiga parameter dan raw ADC simulasi, lalu runner mengirim ke REST API FastAPI Phase 01. Backend memverifikasi perangkat VIRTUAL dan menulis hanya ke SQLite SIMULASI. Simulator tidak memuat ORM backend atau membuka database. Latest dan history dibaca memakai akun pemilik. [Kontrak API](API_CONTRACT.md) · [Panduan CLI](../simulator/README.md)
 
 Mode proses backend adalah `SIMULATION` dengan provenance API `SIMULASI`. Simulator mengonfirmasi mode lewat capability endpoint yang memerlukan device credential, lalu memverifikasi jenis dan identifier perangkat. Default origin adalah HTTP loopback. Remote dibatasi pada HTTPS tervalidasi dengan opt-in untuk test server yang disetujui. Pengaturan backend REAL, credential REAL, database riil, sesi user dan proses provisioning tetap independen.
 
@@ -12,7 +14,7 @@ Interval pengiriman default 300 detik. Demo memperpendek jeda publish dan setiap
 
 | CLI | Perilaku yang diuji |
 |---|---|
-| normal | 62% tanah, 27,4 °C, 74% RH, 9.800 lux |
+| normal | 62% tanah, 27,4 °C, 74% RH |
 | drying | Tanah 45 → 42 → 38 → 35 → 32 → 29% |
 | early-warning-profile | Profil uji tanah 35 → 33 → 31 → 28% untuk Phase 05 |
 | low-moisture | Tanah 24% |
@@ -21,8 +23,6 @@ Interval pengiriman default 300 detik. Demo memperpendek jeda publish dan setiap
 | low-temperature | 15 °C |
 | low-humidity | 35% RH |
 | high-humidity | 95% RH |
-| low-light | 0 → 5 lux |
-| high-light | 50.000 lux |
 | offline-reconnect | Sampel pertama, hening selama jeda konfigurasi, lanjut dengan ID baru |
 | before-watering | Baseline tanah 35% |
 | waiting-for-next-sample | Jeda sebelum sampel pertama |
@@ -31,7 +31,7 @@ Interval pengiriman default 300 detik. Demo memperpendek jeda publish dan setiap
 | structured-invalid | Tersimpan dengan quality INVALID dan nilai tanah null. Tidak menjadi latest valid. |
 | duplicate | Simpan sampel, lalu replay payload persis sama. API mengembalikan reading yang sama. |
 | conflicting-duplicate | Simpan sampel, lalu pakai kembali ID dengan nilai soil berbeda. API memberi 409. |
-| invalid-soil, invalid-rh, negative-lux | Nilai di luar schema ditolak 422. |
+| invalid-soil, invalid-rh | Nilai di luar schema ditolak 422. |
 | missing-field, invalid-timestamp | Field wajib hilang atau waktu salah ditolak 422. |
 | wrong-device, source-spoofing | Token tidak cocok dengan identifier atau provenance. API menolak 403. |
 

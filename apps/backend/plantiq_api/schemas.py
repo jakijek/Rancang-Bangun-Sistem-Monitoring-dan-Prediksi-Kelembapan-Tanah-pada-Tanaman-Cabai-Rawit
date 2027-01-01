@@ -144,7 +144,7 @@ class ReadingInput(InputModel):
     soil_moisture_pct: Percent | None
     temperature_c: Temperature | None
     humidity_pct: Percent | None
-    light_lux: Lux | None
+    light_lux: Lux | None = Field(default=None, deprecated=True, description="Legacy illuminance, archived only.")
     quality: Quality
     source: Source | None = None
     calibration_version: Identifier | None = None
@@ -172,9 +172,9 @@ class ReadingInput(InputModel):
     @model_validator(mode="after")
     def valid_sample_has_all_measurements(self) -> ReadingInput:
         if self.quality == "VALID" and None in (
-            self.soil_moisture_pct, self.temperature_c, self.humidity_pct, self.light_lux
+            self.soil_moisture_pct, self.temperature_c, self.humidity_pct
         ):
-            raise ValueError("VALID readings require all four measurements")
+            raise ValueError("VALID readings require all three active measurements")
         return self
 
 
@@ -203,6 +203,20 @@ class HistoryView(BaseModel):
     limit: int
     offset: int
     has_more: bool
+
+
+class MetricStatistics(BaseModel):
+    minimum: float | None
+    maximum: float | None
+    average: float | None
+
+
+class StatisticsView(BaseModel):
+    source: Source
+    valid_count: int
+    soil_moisture_pct: MetricStatistics
+    temperature_c: MetricStatistics
+    humidity_pct: MetricStatistics
 
 
 class ReadingState(BaseModel):

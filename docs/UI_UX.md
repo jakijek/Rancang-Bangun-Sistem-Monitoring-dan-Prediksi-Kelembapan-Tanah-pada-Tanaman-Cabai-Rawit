@@ -1,5 +1,7 @@
 # UI/UX Obsidian & Champagne
 
+Web dan Android Phase 07A menampilkan kelembapan tanah, suhu dan RH. Panel cahaya di prototype frozen adalah referensi historis. Pengurangan kartu, grafik, filter, threshold dan CSV mengikuti [migrasi dua sensor](TWO_SENSOR_MIGRATION.md).
+
 ## Telegram Phase 06
 
 Menu Telegram Bot mempertahankan panel telepon dan kartu konfigurasi pada layout existing. Kartu membedakan kesiapan transport, binding, opt-in, dan hasil uji. Pairing membuka dialog dengan masa berlaku kode. Setelah akun terhubung, pengguna dapat mengubah preferensi, menjadwalkan uji, dan memutuskan akun melalui konfirmasi. Status uji mock ditandai sebagai uji lokal. [Bukti browser](evidence/phase06/)

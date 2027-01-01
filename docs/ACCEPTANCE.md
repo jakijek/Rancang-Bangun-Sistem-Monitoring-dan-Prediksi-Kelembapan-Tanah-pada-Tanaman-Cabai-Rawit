@@ -1,5 +1,7 @@
 # Acceptance gates PlantIQ
 
+Phase 08 mencatat hasil terkini pada laporan dan matriks tersendiri. Gate dan laporan Phase 00–07A dipertahankan sebagai histori. [Laporan Phase 08](reports/PHASE_08_ACCEPTANCE_REPORT.md) · [Laporan Phase 07A](reports/PHASE_07A_ACCEPTANCE_REPORT.md)
+
 Status tiap pemeriksaan memakai **PASS** bila bukti yang disyaratkan berhasil, **FAIL** bila pengujian tidak memenuhi kriteria, **BLOCKED** bila prasyarat tidak tersedia, dan **NOT RUN** bila belum dijalankan. Catat versi, perintah dan lokasi bukti di PROGRESS. Gate **M** wajib, **O** opsional, **C** memerlukan bukti nyata saat layanan masuk scope yang dikonfigurasi/disetujui. Bila prasyarat live belum tersedia, laporkan BLOCKED atau NOT RUN untuk butir tersebut beserta dampaknya. Semua gate M, serta C yang berlaku untuk scope rilis, harus PASS untuk menyatakan phase/rilis lulus. P06.06 dan P07.07 dapat tertunda sambil pekerjaan lokal diteruskan. Instalasi APK pada HP nyata (P07.01 dan P08.07) wajib untuk klaim gate Android/lintas platform PASS.
 
 Bukti unit, integrasi, API, runtime, UI, hardware, dan produksi tercatat menurut jenisnya. Mock Telegram/push hanya menguji transport aplikasi, HTTP HTML hanya menguji penyajian file, simulasi hanya membuktikan alur software, dan build APK hanya membuktikan artefak build. Kualitas model dinilai pada holdout yang sah. Phase 01–08 dapat dikembangkan tanpa ESP32 fisik. Daftar ini mendefinisikan gate, dan hasil aktual berada di [PROGRESS.md](../PROGRESS.md).
@@ -107,6 +109,8 @@ Acceptance lokal lulus. Status **IMPLEMENTED — LIVE TELEGRAM ACCEPTANCE PENDIN
 | P07.06 | UI | M | Uji offline, loading, empty dan error; prediksi serta rekomendasi menampilkan label dan horizon yang benar. |
 | P07.07 | Runtime | C | Setelah FCM/Expo dan izin tersedia, uji push foreground/background, status izin, dan penerimaan alert/recovery pada Android. |
 
+[Hasil Phase 07 per ID dan status bukti](reports/PHASE_07_ACCEPTANCE_REPORT.md). Verifikasi emulator dan perangkat fisik dicatat terpisah.
+
 ## Phase 08 — Software Integration & Simulation Acceptance
 
 | ID | Jenis | Gate | Kriteria dan bukti |
@@ -133,7 +137,7 @@ Acceptance lokal lulus. Status **IMPLEMENTED — LIVE TELEGRAM ACCEPTANCE PENDIN
 | ID | Jenis | Gate | Kriteria dan bukti |
 |---|---|---|---|
 | P10.01 | Hardware | M | Cocokkan wiring dan pin fisik; ukur continuity tanpa daya, rail/output dan batas GPIO; dokumentasikan kondisi alat. |
-| P10.02 | Hardware | M | Tunjukkan GPIO34 ADC1, scan I2C SHT31-D/BH1750, uji terpisah dan gabungan empat parameter. |
+| P10.02 | Hardware | M | Tunjukkan GPIO34 ADC1 dan jalur data DHT22 di GPIO21. Uji kedua modul secara terpisah, lalu ketiga parameter bersama. |
 | P10.03 | Hardware | M | Rekam pengulangan kalibrasi kering/basah, raw ADC terfilter dan indeks relatif dengan versi; klaim satuan sesuai kalibrasi. |
 | P10.04 | Hardware/runtime | M | Uji Wi-Fi, NTP UTC, HTTPS dengan verifikasi server, credential perangkat, retry/reconnect serta payload invalid yang ditandai. |
 | P10.05 | Integrasi | M | Buktikan sampel perangkat fisik hanya masuk storage REAL; hasil uji dibatasi ke perangkat dan kondisi aktual. |
@@ -177,7 +181,7 @@ Acceptance lokal lulus. Status **IMPLEMENTED — LIVE TELEGRAM ACCEPTANCE PENDIN
 
 | ID | Jenis | Gate | Kriteria dan bukti |
 |---|---|---|---|
-| P14.01 | Hardware | M | Bukti tiga sensor fisik, empat parameter dan wiring aktual; audit scope tanpa aktuator atau penyiraman otomatis. |
+| P14.01 | Hardware | M | Bukti dua sensor fisik, tiga parameter dan wiring aktual; audit scope tanpa aktuator atau penyiraman otomatis. |
 | P14.02 | Integrasi/audit | M | Verifikasi data primer, referensi dataset/metode, hasil AI aktual terhadap kriteria yang disepakati dan laporan limitations. |
 | P14.03 | Produksi/UI | M | Web, APK native dan bot berfungsi; periksa sinkron threshold, rekomendasi, CSV dan offline. |
 | P14.04 | Produksi/integrasi | M | Uji warning, pending, failed verification, recovery dan persistensi riwayat notifikasi serta siram. |

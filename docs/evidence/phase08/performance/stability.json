@@ -1,0 +1,57 @@
+{
+  "minimum_duration_seconds": 900,
+  "interval_seconds": 15,
+  "native_presence_checks": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "browser_errors": 0,
+  "native_present_entire_run": false,
+  "duration_seconds": 961.11,
+  "simulator_exit_code": 0,
+  "readings_saved": 61,
+  "duplicate_rows": 0,
+  "predictions": 61,
+  "notifications": {
+    "DEVICE_OFFLINE": 1
+  },
+  "fixtures_by_outbox_state": {
+    "PENDING": 2
+  },
+  "latest_http_ms": {
+    "count": 324,
+    "p50": 64.5,
+    "p95": 255.14
+  },
+  "browser_sync_ms": {
+    "count": 60,
+    "p50": 202.565,
+    "p95": 1157.28
+  },
+  "mock_workers_stopped": true
+}

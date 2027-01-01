@@ -154,7 +154,7 @@ export function setText(page, field, value) {
   }
 }
 
-const statusKeys = {soil_moisture_pct: 'soil', temperature_c: 'temperature', humidity_pct: 'humidity', light_lux: 'light'};
+const statusKeys = {soil_moisture_pct: 'soil', temperature_c: 'temperature', humidity_pct: 'humidity'};
 const statusLabels = {
   ABOVE_THRESHOLD: 'Di atas ambang', AT_OR_BELOW_THRESHOLD: 'Mencapai atau di bawah ambang',
   BELOW_MINIMUM: 'Di bawah minimum', WITHIN_RANGE: 'Dalam rentang', ABOVE_MAXIMUM: 'Di atas maksimum',

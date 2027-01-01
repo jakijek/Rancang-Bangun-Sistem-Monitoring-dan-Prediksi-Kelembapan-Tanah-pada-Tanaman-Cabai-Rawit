@@ -1,5 +1,25 @@
 # Kontrak API dan database PlantIQ
 
+Phase 08A menetapkan DHT22/AM2302 untuk suhu dan RH. Field, satuan dan skema 0006 tetap sama. `VALID` memerlukan tiga pengukuran aktif yang finite. Saat sensor gagal, gunakan `INVALID` dan `null` untuk parameter yang tidak tersedia. Rekaman tetap ada di riwayat, tidak menjadi input prediksi atau bukti pemulihan. API memisahkan pembacaan terbaru dari pembacaan valid terakhir.
+
+Phase 07A menerima ingest tanpa `light_lux`. Input lux lama yang finite dan nonnegatif tetap diterima sebagai arsip, dan respons reading lama tetap memuat nilainya. Penyimpanan baru tanpa lux menghasilkan NULL. Threshold legacy diterima untuk kompatibilitas lalu diabaikan, dengan status cahaya DISABLED. CSV aktif dari website dan Android hanya memuat tiga parameter. [Migrasi dua sensor](TWO_SENSOR_MIGRATION.md)
+
+## Android Phase 07
+
+Rute di bawah memakai awalan `/api/v1` dan bearer sesi akun. Skema `0005` menambahkan instalasi, status baca, provenance siram dan ledger push.
+
+| Method dan rute | Kontrak |
+| --- | --- |
+| POST `/mobile/installations/register` | UUID `installation_id`, `push_token`, `enabled`, `simulation_opt_in`. Registrasi terikat pada sesi. Token aktif akun lain menghasilkan 409. |
+| GET/PATCH/DELETE `/mobile/installations/{installation_id}` | Baca atau ubah preferensi instalasi pemilik, atau cabut instalasi. PATCH menerima dua boolean, DELETE idempotent. Token dan identitas penerima dihilangkan dari respons. |
+| GET `/mobile/notifications` | Riwayat milik akun dengan `limit`/`offset`, `has_more` dan `unread`. Status `read` dan `active` terpisah. |
+| GET `/mobile/notifications/{event_id}` | Detail event milik akun untuk navigasi native. ID tidak tersedia menghasilkan 404. |
+| PATCH `/mobile/notifications/{event_id}/read` | Tandai dibaca secara idempotent, kembalikan detail terkini. |
+| POST `/mobile/notifications/read-all` | Tandai semua event akun dibaca, HTTP 204. |
+| POST `/mobile/plants/{plant_id}/watering` | Schema `WateringInput`, 201 untuk catatan baru dan 200 untuk replay. `recorded_via` bernilai `ANDROID` pada hasil dan riwayat bersama. |
+
+Data keputusan, perangkat, threshold, prediksi dan akun Telegram memakai rute yang sudah ada. Route status in-app tidak mengubah status episode atau riwayat penyiraman.
+
 ## Telegram Phase 06
 
 Semua endpoint di bawah `/api/v1/telegram` memakai bearer dan membatasi resource ke akun sesi. Telegram long polling memanggil service internal dalam proses worker. Tidak ada URL webhook atau rute publik untuk memasukkan update sintetis.
@@ -49,7 +69,6 @@ Ketiganya mengembalikan HTTP 200 dengan `plant_id`, seluruh field konfigurasi, `
 | `soil_min_pct` | 30 | Integer 1–99 |
 | `temperature_min_c`, `temperature_max_c`, `temperature_enabled` | 20, 35, true | −20–80 °C, kelipatan 0,1 |
 | `humidity_min_pct`, `humidity_max_pct`, `humidity_enabled` | 50, 85, true | 0–100% RH, kelipatan 0,1 |
-| `light_min_lux`, `light_max_lux`, `light_enabled` | 0, 30000, false | 0–65535 lx, kelipatan 1 |
 
 Rentang finite dengan `min < max` tetap wajib saat toggle nonaktif. Toggle hanya menerima JSON boolean. Null, string numerik, field tambahan, versi buatan klien dan body parsial ditolak. Default mengacu pada prototype simulasi. Migrasi `0002` mengisi satu konfigurasi per tanaman di database instance masing-masing.
 
@@ -63,7 +82,7 @@ Website menggunakan PATCH tanaman dan perangkat yang sudah ada untuk perubahan n
 
 `GET /api/v1/plants/{plant_id}/latest` dan `GET /api/v1/plants/{plant_id}/readings` menerima query opsional `device_id` berupa ID numerik inventaris pengguna. ID perangkat pada payload pengukuran adalah string identifier. Query memvalidasi pemilik dan hubungan perangkat dengan tanaman. Salah hubungan atau pemilik menghasilkan 404, ID yang gagal validasi menghasilkan 422. Tanpa filter perangkat, perilaku agregat Phase 01 tetap berlaku.
 
-Web memakai login/me/logout dan daftar plants/devices yang sudah ada. Ekspor meminta ulang history dengan bearer, filter, limit dan offset halaman aktif, maksimal 15 baris. Format CSV adalah UTF-8 BOM, CRLF dan header `timestamp,device_id,soil_adc,soil_moisture_pct,temperature_c,humidity_pct,light_lux,quality,source`. Nilai null menjadi sel kosong, angka tetap numerik, timestamp tetap UTC, petik ganda dalam teks digandakan, teks berpotensi formula mendapat awalan apostrof. Sumber diambil per reading. File tidak dibuat jika permintaan gagal.
+Web memakai login/me/logout dan daftar plants/devices yang sudah ada. Ekspor meminta ulang history dengan bearer, filter, limit dan offset halaman aktif, maksimal 15 baris. Format CSV adalah UTF-8 BOM, CRLF dan header `timestamp,device_id,soil_adc,soil_moisture_pct,temperature_c,humidity_pct,quality,source`. Nilai null menjadi sel kosong, angka tetap numerik, timestamp tetap UTC, petik ganda dalam teks digandakan, teks berpotensi formula mendapat awalan apostrof. Sumber diambil per reading. File tidak dibuat jika permintaan gagal.
 
 ## Rute aktif
 
@@ -87,6 +106,7 @@ Web memakai login/me/logout dan daftar plants/devices yang sudah ada. Ekspor mem
 | POST /api/v1/readings | X-Device-Token | 201 untuk sampel baru, 200 untuk replay identik |
 | GET /api/v1/plants/{plant_id}/latest | Bearer, pemilik | 200, sampel dan status terbaru |
 | GET /api/v1/plants/{plant_id}/readings | Bearer, pemilik | 200, halaman riwayat pengukuran |
+| GET /api/v1/plants/{plant_id}/readings/statistics | Bearer, pemilik | 200, jumlah pembacaan VALID, minimum, maksimum, dan rata-rata ketiga parameter aktif |
 
 ID pada URL tanaman/perangkat adalah integer internal. Dalam payload telemetry, `device_id` adalah string `device_identifier` yang terdaftar. `Authorization: Bearer <token>` berlaku untuk resource pengguna. Credential pengirim harus dikirim melalui `X-Device-Token`. Akun lain menerima 404 untuk resource milik akun berbeda.
 
@@ -111,7 +131,6 @@ Contoh berikut adalah fixture SIMULASI. Gunakan waktu pengambilan aktual saat me
   "soil_moisture_pct": 35,
   "temperature_c": 31.2,
   "humidity_pct": 65,
-  "light_lux": 16500,
   "quality": "VALID",
   "source": "SIMULASI",
   "calibration_version": "fixture-v1",
@@ -122,7 +141,7 @@ Contoh berikut adalah fixture SIMULASI. Gunakan waktu pengambilan aktual saat me
 
 - `APP_MODE=SIMULATION` memakai instance dengan storage simulasi, jenis perangkat VIRTUAL, serta source API SIMULASI. `APP_MODE=REAL` memakai storage REAL dan jenis PHYSICAL. Mode terikat ke DB saat migrasi. Server memverifikasi credential, identitas perangkat yang diklaim dan source opsional. Server menambahkan `id`, `plant_id`, `source`, `received_at` dan `created_at`.
 - `sample_id` maksimum 128 karakter, identifier perangkat/kalibrasi/sesi/skenario maksimum 64. Gunakan ASCII alfanumerik sebagai karakter pertama dan alfanumerik, titik, garis bawah, garis hubung atau titik dua selanjutnya. Sesi dan skenario khusus SIMULASI.
-- Empat field pengukuran harus dikirim. Indeks kelembapan tanah dan RH 0–100, suhu −40 hingga 125 °C sebagai batas input sensor, lux finite dan ≥0, ADC 12-bit integer 0–4095. Angka harus finite, dengan tipe JSON numerik. `VALID` mengharuskan empat nilai tersedia dan, untuk REAL, raw ADC beserta versi kalibrasi. `INVALID` terstruktur disimpan untuk diagnosis, termasuk `null` untuk nilai yang tidak tersedia. Payload di luar kontrak ditolak 422. `null` dan nol tetap berbeda.
+- Tiga field pengukuran aktif harus dikirim. Indeks kelembapan tanah dan RH 0–100, suhu −40 hingga 125 °C sebagai batas input sensor, lux finite dan ≥0, ADC 12-bit integer 0–4095. Angka harus finite, dengan tipe JSON numerik. `VALID` mengharuskan tiga nilai tersedia dan, untuk REAL, raw ADC beserta versi kalibrasi. `INVALID` terstruktur disimpan untuk diagnosis, termasuk `null` untuk nilai yang tidak tersedia. Payload di luar kontrak ditolak 422. `null` dan nol tetap berbeda.
 - Timestamp ISO 8601/RFC 3339 memakai zona eksplisit dan detik dengan hingga enam angka pecahan. Backend mencatat UTC. Toleransi ke depan 120 detik. Pembacaan lama bisa diterima sebagai backlog dan dihitung umurnya dari waktu pengambilan.
 - Database memastikan kombinasi perangkat internal dan sample ID unik. Payload terkanonisasi menyamakan timestamp UTC, format label dan angka numerik ekuivalen. Ulangan identik mengembalikan record dan status 200 tanpa mengubah plant, pengukuran, atau `received_at` asli. Isi berbeda mendapat 409 `SAMPLE_CONFLICT`. Retry setelah timeout memakai sample ID, waktu dan payload yang sama. Gunakan backoff/jitter terbatas untuk gangguan sementara.
 

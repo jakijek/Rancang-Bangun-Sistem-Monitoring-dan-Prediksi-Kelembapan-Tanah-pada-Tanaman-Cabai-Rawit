@@ -99,7 +99,7 @@ class ConfigurationTests(TestCase):
             self.assertEqual(result.returncode, 0)
             records = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual((records[-1]["samples_generated"], records[-1]["http_attempts"]), (3, 0))
-            return [(item["payload"]["soil_moisture_pct"], item["payload"]["light_lux"]) for item in records[:-1]]
+            return [(item["payload"]["soil_moisture_pct"], item["payload"]["temperature_c"]) for item in records[:-1]]
         self.assertEqual(recorded(63), recorded(63))
         self.assertNotEqual(recorded(63), recorded(64))
 
@@ -116,8 +116,6 @@ class GeneratorTests(TestCase):
             "low-temperature": ("temperature_c", [15]),
             "low-humidity": ("humidity_pct", [35]),
             "high-humidity": ("humidity_pct", [95]),
-            "low-light": ("light_lux", [0, 5, 5]),
-            "high-light": ("light_lux", [50000]),
             "before-watering": ("soil_moisture_pct", [35]),
             "waiting-for-next-sample": ("soil_moisture_pct", [35]),
             "watering-recovery": ("soil_moisture_pct", [35, 39, 46, 52, 55]),
@@ -143,7 +141,7 @@ class GeneratorTests(TestCase):
                     validated = ReadingInput.model_validate(expected)
                     self.assertTrue(-40 <= validated.temperature_c <= 125)
                     self.assertTrue(0 <= validated.humidity_pct <= 100)
-                    self.assertTrue(isfinite(validated.light_lux) and validated.light_lux >= 0)
+                    self.assertNotIn("light_lux", expected)
                     if name == "structured-invalid":
                         self.assertEqual(validated.quality, "INVALID")
                         self.assertIsNone(validated.soil_moisture_pct)

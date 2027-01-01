@@ -50,12 +50,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             while not stop.is_set():
                 try:
                     await asyncio.to_thread(process_due, database, settings)
-                    if settings.telegram_ready:
+                    if settings.telegram_ready or settings.android_push_enabled:
                         await asyncio.to_thread(monitor, database, settings)
                 except Exception:
                     logging.getLogger("plantiq.prediction_processing").warning("prediction_retry_loop_failed")
                 try:
-                    await asyncio.wait_for(stop.wait(), timeout=2 if settings.telegram_ready else 5)
+                    await asyncio.wait_for(stop.wait(), timeout=2 if settings.telegram_ready or settings.android_push_enabled else 5)
                 except TimeoutError:
                     pass
 

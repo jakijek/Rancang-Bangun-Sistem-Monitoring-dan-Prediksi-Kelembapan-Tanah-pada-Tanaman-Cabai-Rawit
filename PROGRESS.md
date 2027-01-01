@@ -1,5 +1,49 @@
 # PROGRESS — PlantIQ
 
+## Phase 08A — DHT22 Migration, Performance & Android Readiness
+
+**IN PROGRESS, 2 Januari 2027 WIB.** HEAD `e63c666`, cabang `main`. Konfigurasi aktif mengganti SHT31-D dengan DHT22/AM2302 modul tiga pin. API, CSV dan skema 0006 dipertahankan. Pengujian fisik ESP32 dan sensor tetap pada Phase 09–10.
+
+- Field hilang dan angka non-finite diuji. Sampel INVALID menyimpan null, mempertahankan warning tanah aktif dan tidak menghasilkan prediksi atau recovery.
+- Profil 120 pembacaan menemukan operasi tambahan pada job prediksi sukses. Setelah perubahan, pembacaan serta hasil atau retry tetap dikomit atomik. Pengujian awal mencatat dua operasi SQL lebih sedikit per pembacaan sukses.
+- Tiga run HTTP sebelum dan sesudah menggunakan 288 sampel. Satu run sesudah pada cold boot emulator melewati 250 ms. Pengujian kapasitas dan soak dilaporkan terpisah.
+- APK x86_64 historis dipertahankan. Panduan ARM64, HTTPS lokal dan pengujian HP fisik tersedia. Telegram live, Expo/FCM dan Android fisik tetap menunggu prasyarat.
+
+[Audit awal](docs/reports/PHASE_08A_INITIAL_AUDIT.md) · [Migrasi](docs/reports/PHASE_08A_DHT22_MIGRATION.md) · [Kinerja](docs/reports/PHASE_08A_PERFORMANCE_REPORT.md)
+
+## Phase 08 — Software Integration & Acceptance
+
+**IN PROGRESS, 1 Januari 2027 WIB.** Audit awal pada `main` di `e63c666` merekonsiliasi 321 ID Phase 07A dan menjaga baseline working tree, database pengguna, prototype serta manifest. Uji lanjutan memakai lingkungan SIMULATION terisolasi. [Audit awal](docs/reports/PHASE_08_INITIAL_AUDIT.md)
+
+- Audit awal npm menemukan 4 HIGH dan 18 MODERATE. Audit Python menemukan temuan pada alat instalasi pip 25.2. Setelah pembaruan pip khusus `.venv` ke 26.3.1, pemindaian 27 paket selesai tanpa advisori yang diketahui.
+- Regresi baseline menemukan timeout startup subprocess saat emulator dan audit berjalan. Timeout harness diperlonggar dan regresi final lulus 106 tes Python, 9 unit web, 7 unit native, typecheck dan lint. Chrome Phase 03–06 dan kedua tes integrasi Phase 08 lulus. Expo export dan build Android debug lulus.
+- Fixture 288 sampel, CSV, dan 18 kombinasi rute/viewport lulus. Uji kontinu 961,11 detik menyimpan 61 pembacaan tanpa duplikat dengan backend, Chrome, simulator dan worker mock. Android tidak ikut pada soak. Target p95 ingest 250 ms belum tercapai.
+- APK debug baru terpasang dan berjalan di Pixel 5 API 36. Chrome/APK/Telegram mock menyinkronkan ambang, pencatatan siram dan recovery menggunakan database uji yang sama. CSV native, notifikasi lokal dan isolasi akun teramati.
+- APK standalone internal lulus instalasi, startup tanpa Metro, login HTTPS dan cold start. Matriks 360 ID mencatat 318 PASS, 0 FAIL, 20 BLOCKED dan 22 NOT RUN. [Laporan](docs/reports/PHASE_08_ACCEPTANCE_REPORT.md) · [Kelanjutan](docs/reports/PHASE_08_CONTINUATION.md)
+- Live Telegram dan Expo/FCM, penerimaan Android fisik, dan izin recipient belum tersedia. Phase 09 belum dimulai.
+
+## Phase 07A — Migrasi Dua Sensor & Kelanjutan Android
+
+**IN PROGRESS, 1 Januari 2027 WIB.** Subphase Phase 07 pada HEAD `e63c666`, cabang `main` dan staging kosong. Migrasi 0006 mendukung tiga parameter aktif dan menjaga lux historis. Snapshot database 0001 dan fixture berisi data skema 0005 lulus uji migrasi, pemeriksaan integritas dan foreign key. SQLite pengguna dan dua prototype memiliki hash semula.
+
+- Backend, Virtual ESP32, website, Expo native dan bot mock telah disesuaikan. Enam file produksi website dan empat file tes website berubah. Lima belas file website identik dengan checkpoint.
+- Verifikasi lulus untuk `python scripts/check_foundation.py`, `python -m unittest discover -s tests -v` (106 tes), Node web (9), Chrome Phase 03–06 (5), `npm run typecheck`, `npm run lint`, `npm test` pada mobile (7), Expo export dan Gradle `:app:assembleDebug`. Matriks mencatat 279 PASS, 16 BLOCKED dan 26 NOT RUN.
+- APK x86_64 terpasang di Pixel 5 API 36 dan memakai Metro. Login, pemulihan sesi, lima tab, notifikasi lokal, native share, ambang dua arah dan penyiraman sampai recovery teramati. Screenshot tiga ukuran dashboard tersimpan.
+- Langkah berikutnya mulai dari butir NOT RUN dalam matriks. Acceptance live memerlukan bot/chat uji, Expo/FCM dan Android fisik yang diotorisasi. Dependency audit masih memiliki temuan high dan moderate. Phase 08 belum dimulai.
+
+[Laporan Phase 07A](docs/reports/PHASE_07A_ACCEPTANCE_REPORT.md) · [Matriks](docs/reports/PHASE_07A_ACCEPTANCE_MATRIX.md) · [Bukti visual](docs/reports/PHASE_07A_VISUAL_REPORT.md)
+
+## Phase 07 — Native Android Development
+
+**IN PROGRESS, 30 Desember 2026 WIB.** Implementasi native dan API tambahan tersedia. Acceptance APK, visual, dan integrasi perangkat dicatat pada [laporan Phase 07](docs/reports/PHASE_07_ACCEPTANCE_REPORT.md). Expo/FCM remote memerlukan konfigurasi proyek dan perangkat Android nyata untuk gate formal.
+
+- Perubahan berada di `apps/mobile`, `apps/backend`, dokumentasi, dan pengujian non-web. SQLite development existing dipertahankan. Run Android memakai SIMULATION sementara dengan backend loopback.
+- Perintah verifikasi utama adalah `npm test`, `npm run typecheck`, `npm run lint`, `expo export --platform android`, `gradlew :app:assembleDebug`, `python -m unittest discover -s tests -v`, tes browser existing dan `python scripts/check_foundation.py`.
+- Prebuild dan Metro export berhasil. Build pertama menemukan `expo-font` 58 dari peer dependency. Dependensi sudah dikunci ke versi SDK 54. Build emulator memakai NDK 28.2.13676358 yang sudah terpasang dan menonaktifkan pengunduhan SDK otomatis. Pada PowerShell, kirim properti Gradle sebagai array string. CMake gagal dengan Java 24 karena peringatan Prefab. Pengujian beralih ke runtime Java 21 bawaan IntelliJ, kemudian berhenti pada JDK image transform karena `jlink.exe` tidak tersedia. Percobaan lokal memisahkan runtime Gradle Java 21 dan Java toolchain JDK 24.
+- Regresi Python terbaru mencatat 103 PASS termasuk 8 tes Phase 07. Mobile domain 7 PASS, JavaScript website 9 PASS, dan Chrome Phase 04–05 PASS. Regresi Chrome Phase 03 dan 06 mencatat kegagalan spesifik. Kegagalan delivery mock Phase 06 juga ditemukan pada baseline Git `e63c666`.
+- Build Gradle dengan runtime Java 21 dan compiler JDK 24 menghasilkan APK debug x86_64. Pemasangan dan login pada Pixel 5 API 36, lima tab, tiga ukuran layar, notifikasi lokal dan log siram sampai recovery teramati. Artefak lokal dan SHA-256 dicatat pada laporan.
+- Acceptance live Telegram Phase 06 tetap pending. Remote Android membutuhkan proyek Expo/FCM yang diotorisasi dan notifikasi yang diamati pada perangkat. Gate P07.01 membutuhkan HP Android nyata.
+
 ## Phase 06 — Telegram Bot Integration
 
 **IMPLEMENTED — LIVE TELEGRAM ACCEPTANCE PENDING, 30 Desember 2026 WIB.** Backend, worker, dan website terintegrasi dan lulus pengujian lokal dengan transport mock. Telegram live menunggu token bot yang dipasang di environment lokal dan otorisasi ke chat uji pribadi. Phase 07 belum dimulai. [Laporan 202 kriteria](docs/reports/PHASE_06_ACCEPTANCE_REPORT.md)

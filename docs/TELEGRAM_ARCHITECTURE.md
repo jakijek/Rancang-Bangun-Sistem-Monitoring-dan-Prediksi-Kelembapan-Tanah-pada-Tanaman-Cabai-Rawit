@@ -1,5 +1,7 @@
 # Arsitektur Telegram Phase 06
 
+Sejak Phase 07A, status live dan threshold bot memakai tiga parameter aktif. Event lux lama tersimpan sebagai riwayat. Episode cahaya ditutup sebagai PARAMETER_RETIRED tanpa pesan recovery baru.
+
 ```mermaid
 flowchart LR
   S[Virtual ESP32] --> API[FastAPI dan service PlantIQ]

@@ -34,7 +34,7 @@ export function createChart(root) {
     canvas.hidden = false;
     canvas.setAttribute('aria-label', 'Grafik ' + metric.label + ', ' + metric.unit + ', waktu WIB');
     const limits = metric.key === 'temperature_c' ? {suggestedMin: 0, suggestedMax: 40} :
-      metric.key === 'light_lux' ? {suggestedMin: 0, suggestedMax: 10000} : {min: 0, max: 100};
+      {min: 0, max: 100};
     const dataset = {
       label: metric.label, data: points, parsing: false, borderColor: '#9f7b42', borderWidth: 2.4,
       pointRadius: points.filter(point => point.y !== null).length === 1 ? 4 : 0,

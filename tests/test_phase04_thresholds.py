@@ -45,7 +45,7 @@ class ThresholdApiTests(ApiCase):
         changed = self.expect(self.put(soil_min_pct=99, temperature_min_c=-12.1, humidity_max_pct=90.2,
                                        light_min_lux=5, light_enabled=True), 200)
         self.assertEqual((changed["config_version"], changed["temperature_min_c"], changed["humidity_max_pct"],
-                          changed["light_min_lux"], changed["light_enabled"]), (2, -12.1, 90.2, 5, True))
+                          changed["light_min_lux"], changed["light_enabled"]), (2, -12.1, 90.2, 0, False))
         self.expect(self.put(soil_min_pct=1), 409)
         stale = self.client.post(self.url + "/reset", headers=self.auth, json={"expected_version": 1})
         self.assertEqual(self.expect(stale, 409)["error"]["code"], "THRESHOLD_VERSION_CONFLICT")
@@ -106,12 +106,12 @@ class ThresholdApiTests(ApiCase):
         self.expect(self.put(light_enabled=True, light_min_lux=10), 200)
         def latest():
             return self.expect(self.client.get(self.base + "/latest", headers=self.auth), 200)
-        self.assertTrue(all(status["status"] == "UNKNOWN" for status in latest()["threshold_status"].values()))
+        self.assertTrue(all(latest()["threshold_status"][field]["status"] == "UNKNOWN" for field in ("soil", "temperature", "humidity")))
         for index, (values, expected) in enumerate([
-            ((31, 20, 50, 10), ("ABOVE_THRESHOLD", "WITHIN_RANGE", "WITHIN_RANGE", "WITHIN_RANGE")),
-            ((30, 35, 85, 30000), ("AT_OR_BELOW_THRESHOLD", "WITHIN_RANGE", "WITHIN_RANGE", "WITHIN_RANGE")),
-            ((29, 19.9, 49.9, 0), ("AT_OR_BELOW_THRESHOLD", "BELOW_MINIMUM", "BELOW_MINIMUM", "BELOW_MINIMUM")),
-            ((0, 35.1, 85.1, 30001), ("AT_OR_BELOW_THRESHOLD", "ABOVE_MAXIMUM", "ABOVE_MAXIMUM", "ABOVE_MAXIMUM")),
+            ((31, 20, 50, 10), ("ABOVE_THRESHOLD", "WITHIN_RANGE", "WITHIN_RANGE", "DISABLED")),
+            ((30, 35, 85, 30000), ("AT_OR_BELOW_THRESHOLD", "WITHIN_RANGE", "WITHIN_RANGE", "DISABLED")),
+            ((29, 19.9, 49.9, 0), ("AT_OR_BELOW_THRESHOLD", "BELOW_MINIMUM", "BELOW_MINIMUM", "DISABLED")),
+            ((0, 35.1, 85.1, 30001), ("AT_OR_BELOW_THRESHOLD", "ABOVE_MAXIMUM", "ABOVE_MAXIMUM", "DISABLED")),
         ]):
             result = self.expect(self.send(device, reading(sample_id=f"edge-{index}",
                 **dict(zip(("soil_moisture_pct", "temperature_c", "humidity_pct", "light_lux"), values)))), 201)
@@ -123,7 +123,7 @@ class ThresholdApiTests(ApiCase):
         self.expect(self.send(device, invalid), 201)
         self.assertEqual(latest()["latest_valid"], result)
         self.assertEqual(latest()["threshold_status"]["soil"]["status"], "UNKNOWN")
-        self.expect(self.put(2, temperature_enabled=False, humidity_enabled=False, light_enabled=False), 200)
+        self.expect(self.put(1, temperature_enabled=False, humidity_enabled=False, light_enabled=False), 200)
         self.assertEqual([latest()["threshold_status"][name]["status"] for name in ("temperature", "humidity", "light")],
                          ["DISABLED"] * 3)
         with self.db.session(write=True) as session:
@@ -199,7 +199,7 @@ class LegacyThresholdMigrationTests(TestCase):
                         for table in ("users", "plants", "devices", "sensor_readings")}
         before = records()
         with ThreadPoolExecutor(2) as workers:
-            self.assertEqual(list(workers.map(lambda _: db.migrate(), range(2))), [4, 4])
+            self.assertEqual(list(workers.map(lambda _: db.migrate(), range(2))), [6, 6])
         self.assertEqual(records(), before)
         config = thresholds.get(db, owner.id, plant.id)
         self.assertEqual(config.model_dump(include=set(thresholds.DEFAULTS.model_dump())), thresholds.DEFAULTS.model_dump())

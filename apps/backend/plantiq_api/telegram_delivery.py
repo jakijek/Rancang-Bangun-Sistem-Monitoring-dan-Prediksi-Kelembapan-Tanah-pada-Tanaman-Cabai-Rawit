@@ -51,7 +51,8 @@ def eligible(session: Session, settings: Settings, row: Dispatch) -> tuple[Bindi
     plant = session.get(Plant, event.plant_id)
     pref = session.get(DeliveryPreference, plant.id)
     if (outbox.channel != "TELEGRAM" or outbox.recipient_reference != binding.user_id or plant.owner_id != binding.user_id
-            or not plant.is_active or event.source != settings.app_mode.source or outbox.delivery_status == "DISABLED"
+            or not plant.is_active or event.parameter == "light" or event.source != settings.app_mode.source
+            or outbox.delivery_status == "DISABLED"
             or not binding.notifications_enabled or not binding.activated_at or event.created_at <= binding.activated_at
             or (pref is not None and not pref.telegram_enabled)):
         return None
@@ -92,7 +93,7 @@ def body(session: Session, event: NotificationEvent | None, source: str) -> Mess
         return Message(f"PlantIQ · {source}\nNotifikasi uji Telegram.")
     plant = session.get(Plant, event.plant_id)
     lines = [f"PlantIQ · {event.source}", single_line(plant.name), single_line(event.message)]
-    unit = {"soil": "%", "temperature": "°C", "humidity": "% RH", "light": "lx"}.get(event.parameter)
+    unit = {"soil": "%", "temperature": "°C", "humidity": "% RH"}.get(event.parameter)
     if event.current_value is not None and unit:
         lines.append(f"Saat ini {event.current_value:g} {unit}")
     if event.predicted_value is not None:

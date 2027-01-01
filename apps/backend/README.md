@@ -50,6 +50,8 @@ GET `predictions`, GET/POST `watering`, GET `notifications` dan PUT `notificatio
 
 Phase 06 menambah `0004_telegram.sql`. `plantiq_api.manage telegram` menjalankan polling dan outbox delivery terpisah dari Uvicorn. Konfigurasi default tidak menghubungi Telegram. [Setup Telegram](../../docs/TELEGRAM_SETUP.md)
 
+Phase 07 menambah `0005_mobile.sql`, API instalasi dan notifikasi Android, serta provenance penyiraman Android. CLI `plantiq_api.manage android-push` memproses antrean Android secara terpisah. Expo/FCM memerlukan konfigurasi proyek resmi dan izin instalasi. [Setup push Android](../../docs/PUSH_NOTIFICATION_SETUP.md)
+
 `config.py` memuat konfigurasi, `database.py` dan `models.py` mengelola persistence, `schemas.py` memvalidasi payload, `security.py` mengelola identitas, `inventory.py` dan `telemetry.py` memuat logika domain, `routers/v1.py` mengekspos HTTP dan `manage.py` menjalankan CLI lokal.
 
 ```powershell

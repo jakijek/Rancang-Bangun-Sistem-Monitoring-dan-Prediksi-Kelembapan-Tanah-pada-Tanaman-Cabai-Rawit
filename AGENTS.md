@@ -1,5 +1,7 @@
 # AGENTS.md — PlantIQ
 
+Keputusan 2 Januari 2027 menetapkan DHT22/AM2302 modul tiga pin sebagai sensor suhu dan RH. Phase 08A melanjutkan penerimaan software Phase 08. Bukti lama tetap historis.
+
 ## 1. Mandat proyek
 PlantIQ ialah tugas besar IoT: **Rancang Bangun Sistem Monitoring dan Prediksi Kelembapan Tanah pada Tanaman Cabai Rawit Berbasis Internet of Things.**
 
@@ -12,8 +14,8 @@ Sumber spesifikasi: `docs/FINAL_SPEC.md`, `docs/ROADMAP.md`, kontrak di `docs/`,
 - Setelah revisi dokumentasi, tunggu penerimaan gate foundation dan persetujuan pengguna untuk memulai Phase 01.
 
 ## 3. Scope tetap
-- ESP32 DevKit V1, Capacitive Soil Moisture Sensor V1.2 (modul 3.3 V compatible), SHT31-D, BH1750 GY-302.
-- Empat parameter: indeks kelembapan tanah relatif (%), suhu (°C), RH (%), lux.
+- ESP32 DevKit V1 30 Pin Type-C CP2102, Capacitive Soil Moisture Sensor V1.2 (modul 3.3 V compatible), dan DHT22/AM2302 modul tiga pin.
+- Tiga parameter: indeks kelembapan tanah relatif (%), suhu (°C), RH (%).
 - Sampling/pengiriman nominal 5 menit, prediksi Random Forest Regression +30 menit, Python/scikit-learn.
 - HTTPS REST API; FastAPI + SQLite; web HTML/CSS/JS/Chart.js; Android React Native + Expo (native, bukan WebView); Telegram Bot API; Expo/FCM untuk push Android.
 - Tidak ada pompa, relay, aktuator, penyiraman otomatis, kontrol listrik dari web/APK/bot, atau sensor tambahan tanpa persetujuan.

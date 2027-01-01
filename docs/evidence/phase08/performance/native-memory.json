@@ -1,0 +1,22 @@
+﻿[
+    {
+        "TimestampUtc":  "2027-01-01T10:30:24.4409943Z",
+        "AndroidPssKiB":  316992,
+        "BackendWorkingSetMiB":  87.79
+    },
+    {
+        "TimestampUtc":  "2027-01-01T10:30:49.9834914Z",
+        "AndroidPssKiB":  326121,
+        "BackendWorkingSetMiB":  87.96
+    },
+    {
+        "TimestampUtc":  "2027-01-01T10:31:15.3434134Z",
+        "AndroidPssKiB":  327557,
+        "BackendWorkingSetMiB":  75.58
+    },
+    {
+        "TimestampUtc":  "2027-01-01T10:31:40.7047277Z",
+        "AndroidPssKiB":  328216,
+        "BackendWorkingSetMiB":  76.24
+    }
+]

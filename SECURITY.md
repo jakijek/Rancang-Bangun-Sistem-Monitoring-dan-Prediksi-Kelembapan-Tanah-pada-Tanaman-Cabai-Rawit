@@ -1,5 +1,18 @@
 # Keamanan dan privasi PlantIQ
 
+Phase 08A mempertahankan otorisasi perangkat dan transaksi SQLite. Pada ingest, pembacaan dan hasil keputusan, atau pembacaan dan job retry, dikomit dalam satu transaksi. HTTPS APK internal mempertahankan verifikasi TLS. Sertifikat fixture publik opsional dibatasi pada localhost.
+
+Phase 08 memindai dependensi npm, Python dan Chart.js vendored. Hasil audit, keputusan kompatibilitas selama remediasi, dan batas bukti live dicatat terpisah. [Audit dependensi Phase 08](docs/reports/PHASE_08_SECURITY_AUDIT.md)
+
+Phase 07A memvalidasi foreign key dan integritas database sebelum commit migrasi. Backup pengujian dibuat memakai SQLite backup API. Snapshot berisi hasil fase lama tetap terpisah dari database aktif.
+
+## Android Phase 07
+
+- Bearer sesi dan UUID instalasi disimpan menggunakan SecureStore. Cache telemetri dalam memori diisolasi dan dibersihkan saat sesi ditutup.
+- API memeriksa bearer, ownership dan mode. Otorisasi push memerlukan sesi registrasi yang masih aktif, epoch instalasi yang sesuai dan preferensi yang berlaku saat worker mengklaim event.
+- Provider menggunakan origin Expo tetap dengan TLS terverifikasi. Payload hanya berisi judul source, pesan generik dan referensi event. Aplikasi memvalidasi akses backend sebelum membuka detail.
+- HTTP lokal memerlukan konfigurasi build pengembangan. Layanan FCM, access token dan material signing disiapkan di luar repository.
+
 ## Diterapkan pada Phase 01
 
 - Akun diprovisi dengan CLI lokal dan prompt password tersembunyi. Password memakai Argon2id. Token Bearer acak disimpan sebagai digest dengan batas usia dan revokasi. Logout mencabut satu sesi, dan deaktivasi akun mencabut seluruh sesi serta menolak ingest perangkat miliknya.

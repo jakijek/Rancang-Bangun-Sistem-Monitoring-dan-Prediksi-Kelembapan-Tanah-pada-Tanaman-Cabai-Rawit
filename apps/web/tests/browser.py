@@ -18,7 +18,7 @@ from playwright.sync_api import expect, sync_playwright
 from simulator_runtime_support import RuntimeHarness
 
 WIDTHS = [(1440, 900), (1280, 800), (768, 1024), (390, 844), (360, 800)]
-KEYS = ["soil_moisture_pct", "temperature_c", "humidity_pct", "light_lux"]
+KEYS = ["soil_moisture_pct", "temperature_c", "humidity_pct"]
 CSV = ["timestamp", "device_id", "soil_adc", *KEYS, "quality", "source"]
 
 
@@ -90,7 +90,7 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
         numbers = self.page.evaluate("(xs) => xs.map(x=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(x === 0 ? 0 : x))",
                                      [row[k] for k in KEYS])
         expect(self.q(".metric .value > span")).to_have_text(numbers)
-        expect(self.q(".metric .value small")).to_have_text(["%", "°C", "% RH", "lx"])
+        expect(self.q(".metric .value small")).to_have_text(["%", "°C", "% RH"])
         expect(self.q('[data-text="timestamp"]')).to_contain_text("WIB")
         return numbers
 
@@ -138,11 +138,11 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
         self.sign_in(False)
         self.sign_in()
         self.q("#plant-choice").select_option(str(self.plant["id"]))
-        expect(self.q(".metric .value > span")).to_have_text(["—"] * 4)
+        expect(self.q(".metric .value > span")).to_have_text(["—"] * 3)
         expect(self.q('[data-chart="empty"]')).to_contain_text("Belum ada")
         self.assertEqual(self.api("readings")["items"], [])
         for name, size in (("normal", 10), ("drying", 6), ("low-moisture", 1),
-                           ("wet-soil", 1), ("high-temperature", 1), ("low-light", 1)):
+                           ("wet-soil", 1), ("high-temperature", 1)):
             row, _ = self.sample(name, size)
             values = self.check_cards(row)
             print(name, values, flush=True)
@@ -151,7 +151,7 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
                 self.assertEqual(series[::-1], [45, 42, 38, 35, 32, 29])
                 self.compare_layouts()
         self.q("#device-choice").select_option(str(spare["id"]))
-        expect(self.q(".metric .value > span")).to_have_text(["—"] * 4)
+        expect(self.q(".metric .value > span")).to_have_text(["—"] * 3)
         self.q("#plant-choice").select_option(str(other["id"]))
         expect(self.q(".feed-message")).to_contain_text("Belum ada perangkat")
         expect(self.q('#view h1')).to_have_text("<b>Cabai</b>")
@@ -164,7 +164,8 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
         held = []
         pattern = f"**/plants/{self.plant['id']}/latest*"
         self.page.route(pattern, lambda route: held.append(route))
-        self.q("#plant-choice").select_option(str(self.plant["id"]))
+        with self.page.expect_request(lambda request: "/latest" in request.url):
+            self.q("#plant-choice").select_option(str(self.plant["id"]))
         expect(self.q(".feed-message")).to_contain_text("Memuat")
         expect(self.q("#plant-choice")).to_have_value(str(self.plant["id"]))
         self.q("#plant-choice").select_option(str(other["id"]))
@@ -173,7 +174,7 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
         for route in held:
             route.continue_()
         self.page.unroute(pattern)
-        expect(self.q(".metric .value > span")).to_have_text(["—"] * 4)
+        expect(self.q(".metric .value > span")).to_have_text(["—"] * 3)
         expect(self.q("#view h1")).to_have_text(other["name"])
         self.q("#plant-choice").select_option(str(self.plant["id"]))
         self.q("#device-choice").select_option(str(self.device["id"]))
@@ -223,7 +224,7 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
             self.assertIn("WIB", callbacks[0])
             label = self.q("#metric-select option:checked").inner_text()
             value = self.page.evaluate("x=>new Intl.NumberFormat('id-ID').format(x)", rows[0][key])
-            unit = dict(zip(KEYS, ["%", "°C", "% RH", "lx"]))[key]
+            unit = dict(zip(KEYS, ["%", "°C", "% RH"]))[key]
             self.assertEqual(callbacks[1], f"{label}: {value} {unit}")
             self.assertEqual(callbacks[0], self.q("tbody tr").first.locator("td").first.inner_text())
         with self.page.expect_request(lambda req: "/readings?" in req.url and "start=" in req.url) as observed:
@@ -266,6 +267,8 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
         expect(self.q("tbody tr[data-reading-id]")).to_have_count(15)
 
     def check_session(self):
+        # The history checks can outlast the intentionally short offline threshold.
+        self.scenario(self.url, self.device["device_token"], "normal", 1, identifier="esp32-01")
         self.go("prediction")
         expect(self.q("[data-prediction-model]")).to_contain_text("SIMULASI")
         self.go("watering")
@@ -313,11 +316,11 @@ class WebRuntime(RuntimeHarness, unittest.TestCase):
     def test_isolated_real_source_zero_and_expiry(self):
         self.start(real=True)
         sample = self.response(self.client.post(V1 + "/readings", headers={"X-Device-Token": self.device["device_token"]},
-                                                json=reading(device_id="esp32-01", light_lux=0, source="REAL")), 201)
+                                                json=reading(device_id="esp32-01", humidity_pct=0, source="REAL")), 201)
         self.sign_in()
         expect(self.q("#mode")).to_have_text("Data REAL")
         self.check_cards(sample)
-        expect(self.q('[data-metric="light_lux"] .value > span')).to_have_text("0")
+        expect(self.q('[data-metric="humidity_pct"] .value > span')).to_have_text("0")
         self.go("history")
         expect(self.q("tbody")).to_contain_text("REAL")
         expect(self.q("#login-message")).to_contain_text("Sesi berakhir", timeout=18000)

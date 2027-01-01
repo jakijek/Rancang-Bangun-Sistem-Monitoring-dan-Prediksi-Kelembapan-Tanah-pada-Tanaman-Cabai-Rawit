@@ -1,10 +1,12 @@
 # PlantIQ — Spesifikasi final
+
+Konfigurasi aktif dua sensor berlaku sejak Phase 07A. Aset dan laporan Phase 00–07 mempertahankan konfigurasi historisnya.
 Keputusan pengguna: dua file final `prototypes/PlantIQ_Obsidian_Champagne(2).html` dan `prototypes/PlantIQ_APK_Prototype(2).html` dibekukan, tanpa eksplorasi desain baru.
 
 ## Tujuan dan ruang lingkup
 - Judul: Rancang Bangun Sistem Monitoring dan Prediksi Kelembapan Tanah pada Tanaman Cabai Rawit Berbasis Internet of Things.
-- Target akademik: 3 modul sensor (4 parameter), IoT, machine learning numerik, rekomendasi yang dipahami. Objek satu pot cabai rawit. Budget hardware target <=Rp500.000 (perkiraan, bukan quotation).
-- ESP32 DevKit V1, Capacitive V1.2 (pastikan 3.3 V supported), SHT31-D, BH1750 GY-302.
+- Target akademik: 2 modul sensor (3 parameter), IoT, machine learning numerik, rekomendasi yang dipahami. Objek satu pot cabai rawit. Budget hardware target <=Rp500.000 (perkiraan, bukan quotation).
+- ESP32 DevKit V1 30 Pin Type-C CP2102, Capacitive V1.2 yang kompatibel dengan 3,3 V, dan DHT22/AM2302 modul tiga pin.
 - Interval nominal lima menit; Random Forest Regression memprediksi indeks kelembapan 30 menit mendatang, dengan asumsi tidak ada penyiraman baru. Data primer cabai sendiri wajib untuk validasi final.
 - Satu backend (FastAPI) dan database (SQLite awal); web HTML/CSS/JS/Chart.js; Android React Native Expo; Telegram Bot; HTTPS; push Expo/FCM setelah dikonfigurasi.
 - Tidak ada kontrol/pompa/relay otomatis. Pencatatan penyiraman manual hanya tindakan administratif.
@@ -16,7 +18,7 @@ Keputusan pengguna: dua file final `prototypes/PlantIQ_Obsidian_Champagne(2).htm
 | Mode | Alur |
 |---|---|
 | SIMULASI | Virtual ESP32 → Sensor Simulator → REST API → FastAPI → SQLite simulasi → Prediction Simulator → threshold dan notification engine → web, APK, Telegram |
-| REAL | ESP32 dan tiga sensor → firmware Arduino C++ → REST API → FastAPI → SQLite riil → Random Forest Regression → threshold dan notification engine → web, APK, Telegram |
+| REAL | ESP32 dan dua sensor → firmware Arduino C++ → REST API → FastAPI → SQLite riil → Random Forest Regression → threshold dan notification engine → web, APK, Telegram |
 
 Phase 01–08 membangun dan menguji software dengan simulasi. Perangkat fisik dimulai pada Phase 09–10, data primer pada Phase 11, training dan inferensi riil pada Phase 12, integrasi produksi pada Phase 13. Pandas, NumPy dan scikit-learn dipakai untuk pengolahan dan pemodelan riil.
 
@@ -27,14 +29,13 @@ Backend memilih mode melalui konfigurasi sebelum startup. Nilai konfigurasi APP_
 |---|---|---|
 | soil_adc | ADC raw | GPIO34 ADC1 |
 | soil_moisture_pct | indeks relatif % 0–100 | kalibrasi dua titik |
-| temperature_c | °C | SHT31-D |
-| humidity_pct | % RH | SHT31-D |
-| light_lux | lux | BH1750 |
+| temperature_c | °C | DHT22/AM2302 |
+| humidity_pct | % RH | DHT22/AM2302 |
 | timestamp | ISO 8601 UTC | NTP ESP32 + received_at server |
 | device_id | ID | perangkat yang terdaftar |
 
 ## Rekomendasi dan status
-Konfigurasi Phase 04 tersimpan per tanaman. Nilai awal simulasi adalah tanah 30% (integer 1–99), suhu 20–35 °C aktif (−20–80 °C), RH 50–85% aktif (0–100%), dan cahaya 0–30.000 lx nonaktif (0–65.535 lx). Suhu dan RH memakai kelipatan 0,1, cahaya 1 lx. Semua batas lingkungan harus finite dan min < max. Nilai tepat batas lingkungan termasuk dalam rentang. Tanah mencapai ambang saat nilai ≤ batas. Default bukan rekomendasi agronomi. Status saat ini berasal dari backend. Phase 05 menyediakan forecast SIMULASI, episode alert, dan verifikasi siram. Model REAL belum tersedia.
+Konfigurasi Phase 04 tersimpan per tanaman. Nilai awal simulasi adalah tanah 30% (integer 1–99), suhu 20–35 °C aktif (−20–80 °C) dan RH 50–85% aktif (0–100%). Suhu dan RH memakai kelipatan 0,1. Semua batas lingkungan harus finite dan min < max. Nilai tepat batas lingkungan termasuk dalam rentang. Tanah mencapai ambang saat nilai ≤ batas. Default bukan rekomendasi agronomi. Status saat ini berasal dari backend. Phase 05 menyediakan forecast SIMULASI, episode alert, dan verifikasi siram. Model REAL belum tersedia.
 - **Belum perlu penyiraman (NORMAL)**: pembacaan dan prediksi > threshold.
 - **Bersiap untuk penyiraman (EARLY_WARNING)**: current > threshold, forecast <= threshold.
 - **Periksa tanah sekarang (LOW_MOISTURE)**: current <= threshold.

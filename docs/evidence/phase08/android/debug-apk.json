@@ -1,0 +1,13 @@
+﻿{
+    "Path":  "apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
+    "Size":  69274326,
+    "Sha256":  "a195d88b845979a7fa55e07521d959359264d16e94bcb2945c7dc2f6e73fa8bb",
+    "LastWriteUtc":  "2027-01-01T10:22:26.8438925Z",
+    "Badging":  [
+                    "package: name=\u0027com.plantiq.app\u0027 versionCode=\u00277\u0027 versionName=\u00270.7.0\u0027 platformBuildVersionName=\u002716\u0027 platformBuildVersionCode=\u002736\u0027 compileSdkVersion=\u002736\u0027 compileSdkVersionCodename=\u002716\u0027",
+                    "sdkVersion:\u002724\u0027",
+                    "targetSdkVersion:\u002736\u0027",
+                    "native-code: \u0027x86_64\u0027"
+                ],
+    "SignatureVerificationExitCode":  0
+}

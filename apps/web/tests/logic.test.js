@@ -45,9 +45,9 @@ test('renders stale, invalid and disconnected state without substituting values'
 
 test('charts are chronological with explicit gaps and nonfabricated null values', () => {
   const later = '2026-12-29T18:56:10.000Z';
-  const rows = [{timestamp: later, quality: 'INVALID', light_lux: 42},
-    {timestamp, quality: 'VALID', light_lux: 0}];
-  const points = chartPoints(rows, 'light_lux');
+  const rows = [{timestamp: later, quality: 'INVALID', humidity_pct: 42},
+    {timestamp, quality: 'VALID', humidity_pct: 0}];
+  const points = chartPoints(rows, 'humidity_pct');
   assert.deepEqual(points, [
     {x: Date.parse(timestamp), y: 0}, {x: Date.parse(timestamp) + 1, y: null},
     {x: Date.parse(later), y: null},
@@ -60,8 +60,8 @@ test('CSV preserves UTC and numeric types, escapes quotes/newlines and protects 
   assert.equal(csvCell('A,"B"\nC'), '"A,""B""\nC"');
   assert.equal(csvCell(-4), '-4');
   assert.equal(csvCell(null), '');
-  const csv = buildCSV([{timestamp, device_id: '=text', light_lux: 0, quality: 'VALID', source: 'REAL'}]);
-  assert.match(csv, /^\uFEFFtimestamp,device_id,soil_adc,soil_moisture_pct,temperature_c,humidity_pct,light_lux,quality,source\r\n/);
+  const csv = buildCSV([{timestamp, device_id: '=text', humidity_pct: 0, quality: 'VALID', source: 'REAL'}]);
+  assert.match(csv, /^\uFEFFtimestamp,device_id,soil_adc,soil_moisture_pct,temperature_c,humidity_pct,quality,source\r\n/);
   assert.ok(csv.includes(timestamp));
   assert.ok(csv.includes(',0,"VALID","REAL"'));
   assert.equal(csvName('../../Cabai', {offset: 15, limit: 15, end: timestamp}, 'REAL'), 'plantiq-Cabai-real-awal_2026-12-29-halaman-2.csv');

@@ -123,11 +123,12 @@ class TelegramTests(ApiCase):
         self.assertIn("/dashboard", self.update("/help").text)
         sample = self.ingest("early")
         status = self.update("/status").text
-        for value in ("<Cabai> & uji", "35 %", "31.2 °C", "65 % RH", "16500 lx", "WIB", "SIMULASI"):
+        for value in ("<Cabai> & uji", "35 %", "31.2 °C", "65 % RH", "WIB", "SIMULASI"):
             self.assertIn(value, status)
         self.assertIn("Prediksi +30 menit: 28 %", self.update("/prediksi").text)
         self.assertIn(self.get("predictions")["recommendation"]["message"], self.update("/rekomendasi").text)
-        self.assertIn("Cahaya: 0–30000 lx (nonaktif)", self.update("/threshold").text)
+        self.assertNotIn("Cahaya", status)
+        self.assertNotIn("Cahaya", self.update("/threshold").text)
         self.assertIn("http://127.0.0.1:8000/app/", self.update("/dashboard").text)
         self.assertIn("Perintah tidak dikenali", self.update("/nope").text)
         self.assertEqual(self.get("latest")["latest_valid"], sample)
@@ -261,12 +262,13 @@ class TelegramTests(ApiCase):
         )):
             self.ingest(f"range-{idx}", soil=25, **values)
         self.expect(self.client.put(self.plant_url + "thresholds", headers=self.auth,
-            json=config | {"expected_version": 2, "light_enabled": False}), 200)
+            json=config | {"expected_version": 1, "temperature_enabled": False}), 200)
         kinds = {(e["parameter"], e["event_type"], e["resolution_reason"]) for e in self.get("notifications")["items"]}
-        for param in ("temperature", "humidity", "light"):
+        for param in ("temperature", "humidity"):
             self.assertIn((param, "ENVIRONMENT_ABOVE_MAXIMUM", None), kinds)
             self.assertIn((param, "ENVIRONMENT_BELOW_MINIMUM", None), kinds)
-        self.assertIn(("light", "CONFIGURATION_RESOLVED", "CONFIGURATION_DISABLED"), kinds)
+        self.assertIn(("temperature", "CONFIGURATION_RESOLVED", "CONFIGURATION_DISABLED"), kinds)
+        self.assertFalse(any(param == "light" for param, _, _ in kinds))
         while dispatch_one(self.db, self.settings, self.mock):
             pass
         self.assertTrue(any("peringatan ditutup karena perubahan pengaturan" in msg.text for _, msg in self.mock.sent))
@@ -372,8 +374,8 @@ class TelegramMigrationTests(TestCase):
             with db.engine.connect() as conn:
                 return {name: conn.exec_driver_sql("SELECT * FROM " + name).all() for name in tables}
         before = retained()
-        self.assertEqual(db.migrate(), 4)
-        self.assertEqual(db.migrate(), 4)
+        self.assertEqual(db.migrate(), 6)
+        self.assertEqual(db.migrate(), 6)
         self.assertEqual(retained(), before)
         with db.engine.connect() as conn:
             self.assertEqual(conn.exec_driver_sql("SELECT recorded_via FROM watering_logs").scalar_one(), "WEB")

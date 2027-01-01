@@ -1,5 +1,9 @@
 # Telegram PlantIQ
 
+Phase 08A mempertahankan tiga parameter di `/status`. Pada observasi INVALID, bot menyebut field yang tidak tersedia dan memberi timestamp pada nilai valid terakhir jika tersedia. Acceptance live tetap memerlukan bot serta chat pribadi yang diotorisasi.
+
+Gunakan skenario suhu, RH dan kelembapan tanah untuk verifikasi Phase 07A. Transport mock dan live mempertahankan gate masing-masing.
+
 Backend FastAPI dan worker berjalan pada komputer yang sama, memakai mode serta SQLite yang sama. Website tersedia di `http://127.0.0.1:8000/app/#telegram`. Bot memakai long polling. Panel website membedakan konfigurasi server, akun yang terhubung, preferensi, serta hasil delivery mock/live.
 
 ## Setup lokal Windows atau VS Code

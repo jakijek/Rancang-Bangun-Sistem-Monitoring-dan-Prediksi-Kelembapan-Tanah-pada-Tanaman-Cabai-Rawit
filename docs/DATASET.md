@@ -1,4 +1,8 @@
 # Dataset riil — candidate audit dan data primer
+
+Phase 08A menetapkan DHT22/AM2302 sebagai sensor suhu/RH. Catat tipe modul dan masa pakai pada metadata sumber dataset Phase 11, termasuk pergantian instrumen dan versi kalibrasi. Data lama tetap memakai provenance yang tercatat. Kegagalan sensor disimpan sebagai `INVALID` dengan parameter yang gagal bernilai null.
+
+Dataset aktif Phase 07A memakai kelembapan tanah, suhu dan RH. Kolom cahaya dari dataset eksternal tetap berada pada data raw historis dan dikeluarkan dari fitur, CSV aktif dan data training/evaluasi PlantIQ. Validasi model memakai data REAL cabai rawit, dengan split kronologis dan target aktual +30 menit.
 Tidak ada file dataset riil yang telah diunduh atau dibundel pada Phase 00. Jangan membuat dataset palsu untuk memenuhi syarat. Sumber publik berikut telah diidentifikasi dari metadata/dokumentasi, belum audit seluruh raw file.
 
 | Kandidat | Sumber & informasi | Catatan penggunaan |
@@ -24,6 +28,6 @@ Fitur/training/evaluasi Phase 12 hanya memakai data pengukuran riil yang memenuh
 - Simpan raw immutable dan manifest setiap file. Data publik berlisensi tidak otomatis cocok untuk training production. Eksperimen awal boleh bila disahkan; model final validasi pada primer.
 - Dokumentasi jumlah teoritis (bukan hasil nyata): 288/hari, 2.016/7 hari, 4.032/14 hari, 6.048/21 hari, 8.640/30 hari. Mulai logging primer Phase 11 setelah ingest ESP32 pada Phase 10 stabil, target 21–30 hari jika jadwal memungkinkan.
 - Jangan memaksa tanaman kekeringan atau menyiram berlebihan demi data. Catat perawatan normal dan kondisi lingkungan.
-- Catat waktu log aktual, device timestamp (UTC), received_at, source, plant_id, device_id, sample_id, soil_adc, soil_moisture_pct, temperature_c, humidity_pct, light_lux, quality flag, calibration_version. Simpan watering event terpisah dengan event_id, occurred_at, recorded_at, volume_ml optional, note; minutes_since_watering dihitung hanya dari event yang sudah diketahui saat t.
+- Catat waktu log aktual, device timestamp (UTC), received_at, source, plant_id, device_id, sample_id, soil_adc, soil_moisture_pct, temperature_c, humidity_pct, quality flag, calibration_version. Simpan watering event terpisah dengan event_id, occurred_at, recorded_at, volume_ml optional, note; minutes_since_watering dihitung hanya dari event yang sudah diketahui saat t.
 - Target soil_target_30m berasal dari pengukuran t+30 menit yang valid, kelompok perangkat/tanaman dan periode sama. Tolak gap tanpa target, jangan interpolasi target palsu. Untuk asumsi no new watering, keluarkan horizon train/eval yang melintasi event penyiraman setelah t; jangan pakai volume masa depan sebagai feature.
 - File raw/public/processed ada di folder data (README placeholder); jangan commit data besar atau PII. Export CSV bawa unit dan source/quality flag, UTC.

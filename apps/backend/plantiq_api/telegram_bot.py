@@ -127,7 +127,6 @@ def data_message(db: Database, settings: Settings, owner: int, plant: Plant, com
         for label, lower, upper, unit, enabled in [
             ("Suhu", config.temperature_min_c, config.temperature_max_c, "°C", config.temperature_enabled),
             ("RH", config.humidity_min_pct, config.humidity_max_pct, "% RH", config.humidity_enabled),
-            ("Cahaya", config.light_min_lux, config.light_max_lux, "lx", config.light_enabled),
         ]:
             lines.append(f"{label}: {lower:g}–{upper:g} {unit} ({'aktif' if enabled else 'nonaktif'})")
         if settings.plantiq_dashboard_url:
@@ -155,7 +154,6 @@ def data_message(db: Database, settings: Settings, owner: int, plant: Plant, com
                 "Kelembapan tanah: " + number(valid.soil_moisture_pct, "%"),
                 "Suhu: " + number(valid.temperature_c, "°C"),
                 "RH: " + number(valid.humidity_pct, "% RH"),
-                "Cahaya: " + number(valid.light_lux, "lx"),
                 "Pembacaan valid terakhir: " + wib(valid.timestamp),
             ])
             if latest.latest_valid_state.freshness == "STALE":
@@ -164,6 +162,15 @@ def data_message(db: Database, settings: Settings, owner: int, plant: Plant, com
             lines.append("Belum ada pembacaan valid.")
         if latest.latest_received_state.quality == "INVALID":
             lines.append("Pembacaan yang terakhir diterima tidak valid.")
+            received = latest.latest_received
+            if received is not None:
+                missing = [name for value, name in (
+                    (received.soil_moisture_pct, "kelembapan tanah"),
+                    (received.temperature_c, "suhu"),
+                    (received.humidity_pct, "RH"),
+                ) if value is None]
+                if missing:
+                    lines.append("Pengukuran tidak tersedia: " + ", ".join(missing) + ".")
     if command == "prediksi":
         lines.append("Saat ini: " + number(rec.current, "%"))
         lines.append(f"Ambang {rec.minimum}%")

@@ -55,7 +55,7 @@ class WateringView(RecordView):
     verified_at: str | None
     verification_result: str | None
     source: Source
-    recorded_via: Literal["WEB", "TELEGRAM"]
+    recorded_via: Literal["WEB", "TELEGRAM", "ANDROID"]
 
 
 class EpisodeView(RecordView):

@@ -14,7 +14,7 @@ from .thresholds import configuration
 def monitor(db: Database, settings: Settings) -> None:
     from .telemetry import device_state
 
-    if not settings.telegram_ready:
+    if not (settings.telegram_ready or settings.android_push_enabled):
         return
     now = datetime.now(UTC)
     stamp = utc_text(now)

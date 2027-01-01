@@ -1,0 +1,47 @@
+SQLite statement categories for 120 successful samples: {'BEGIN': 120, 'SELECT': 1080, 'INSERT': 240, 'UPDATE': 120, 'SAVEPOINT': 120, 'RELEASE': 120}
+         775249 function calls (749285 primitive calls) in 24.709 seconds
+
+   Ordered by: cumulative time
+   List reduced from 927 to 38 due to restriction <38>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      120    0.163    0.001   24.710    0.206 telemetry.py:50(ingest)
+      120    0.023    0.000   13.935    0.116 decisions.py:248(process_new_sample)
+      120    0.056    0.000   12.234    0.102 decisions.py:232(process_sample)
+     1680    0.024    0.000    8.171    0.005 base.py:1450(execute)
+     1680    0.059    0.000    8.147    0.005 elements.py:525(_execute_on_connection)
+     1680    0.303    0.000    8.088    0.005 base.py:1664(_execute_clauseelement)
+     1080    0.173    0.000    7.281    0.007 session.py:2283(_execute_internal)
+5760/2520    0.170    0.000    6.946    0.003 state_changes.py:93(_go)
+      120    0.088    0.001    5.980    0.050 prediction.py:84(generate)
+     1800    0.153    0.000    5.790    0.003 base.py:1813(_execute_context)
+     1080    0.036    0.000    5.745    0.005 context.py:357(orm_execute_statement)
+5040/4320    0.053    0.000    5.572    0.001 {built-in method builtins.next}
+      600    0.007    0.000    5.224    0.009 <sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>:1(commit)
+      600    0.112    0.000    5.205    0.009 session.py:1405(commit)
+      240    0.049    0.000    5.141    0.021 database.py:59(session)
+     1800    0.324    0.000    4.863    0.003 base.py:1872(_exec_single_context)
+      600    0.083    0.000    4.820    0.008 session.py:2599(scalar)
+      240    0.009    0.000    4.690    0.020 base.py:2611(commit)
+     1440    0.021    0.000    4.522    0.003 session.py:4594(flush)
+      360    0.002    0.000    4.473    0.012 <sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>:1(_flush)
+      360    0.013    0.000    4.471    0.012 deprecations.py:249(warned)
+      360    0.063    0.000    4.458    0.012 session.py:4647(_flush)
+1320/1080    0.021    0.000    4.454    0.004 contextlib.py:145(__exit__)
+      120    0.000    0.000    4.379    0.036 session.py:2141(commit)
+      120    0.001    0.000    4.270    0.036 base.py:2728(_do_commit)
+      120    0.000    0.000    4.269    0.036 base.py:2703(_connection_commit_impl)
+      120    0.002    0.000    4.268    0.036 base.py:1188(_commit_impl)
+      120    0.001    0.000    4.245    0.035 default.py:953(do_commit)
+      120    4.243    0.035    4.243    0.035 {method 'commit' of 'sqlite3.Connection' objects}
+      360    0.026    0.000    3.808    0.011 unitofwork.py:442(execute)
+     1800    0.020    0.000    3.444    0.002 default.py:1191(do_execute)
+     1800    3.424    0.002    3.424    0.002 {method 'execute' of 'sqlite3.Cursor' objects}
+      360    0.006    0.000    3.419    0.009 unitofwork.py:641(execute)
+      360    0.055    0.000    3.413    0.009 persistence.py:39(_save_obj)
+     3720    0.077    0.000    3.088    0.001 attributes.py:453(operate)
+     3720    0.075    0.000    2.944    0.001 properties.py:483(operate)
+     3846    0.015    0.000    2.760    0.001 elements.py:1593(operate)
+     3846    0.133    0.000    2.689    0.001 type_api.py:270(operate)
+
+

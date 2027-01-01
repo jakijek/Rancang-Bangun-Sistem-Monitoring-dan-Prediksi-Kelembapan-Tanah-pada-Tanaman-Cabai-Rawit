@@ -1,5 +1,29 @@
 # Changelog — PlantIQ
 
+## 2 Januari 2027 — Phase 08A
+
+- Tetapkan DHT22/AM2302, label generik sensor udara dan dokumentasi wiring GPIO21.
+- Uji field hilang, nilai non-finite dan penyiraman yang tetap menunggu pembacaan valid.
+- Kurangi operasi antrean prediksi pada jalur ingest berhasil. Pertahankan rollback, retry persisten dan kontrak tiga parameter.
+
+## 1 Januari 2027 — Phase 08 Software Integration & Acceptance
+
+- Rekonsiliasi checkpoint Phase 07A dan uji integrasi Virtual ESP32, API, SQLite, Chrome dan kanal mock.
+- Perbarui dependensi Expo SDK 54 yang terdampak, pertahankan kompatibilitas Metro untuk pemrosesan aset, dan audit ulang npm/Python.
+- Tambahkan runner acceptance PowerShell, fixture 288 sampel, hasil runtime kontinu, matriks 360 kriteria serta panduan demo.
+
+## 1 Januari 2027 — Phase 07A Migrasi Dua Sensor & Kelanjutan Android
+
+- Migrasi SQLite 0006 mempertahankan pembacaan dan nilai lux historis, sekaligus menerima pembacaan valid tiga parameter.
+- Menghapus cahaya dari monitoring aktif, simulator, ekspor, threshold klien dan respons bot. Episode cahaya lama ditutup sebagai parameter pensiun.
+- Mempertahankan source Android Phase 07, workflow notifikasi dan penyiraman, serta kedua prototype frozen.
+
+## 30 Desember 2026 — Phase 07 Native Android Development
+
+- Menambah aplikasi React Native + Expo dengan sesi SecureStore, lima tab, grafik native, berbagi CSV, ambang berversi, status Telegram, pencatatan siram dan pusat notifikasi.
+- Menambah migrasi 0005 dan rute mobile untuk instalasi, read receipt dan pencatatan siram Android. Worker push memakai ledger tersendiri per instalasi.
+- Mencatat hasil pengujian API, software Android, website, dan prasyarat remote. [Laporan acceptance](docs/reports/PHASE_07_ACCEPTANCE_REPORT.md)
+
 ## 30 Desember 2026 — Phase 06 Telegram Bot Integration
 
 - Menambah migrasi 0004, pairing chat pribadi, callback dan receipt, preferensi, serta penanda TELEGRAM untuk sumber pencatatan siram.

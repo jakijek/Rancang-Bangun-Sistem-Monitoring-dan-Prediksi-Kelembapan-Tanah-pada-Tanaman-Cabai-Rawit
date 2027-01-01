@@ -7,7 +7,6 @@ class Sensors:
     soil_moisture_pct: float = 62
     temperature_c: float = 27.4
     humidity_pct: float = 74
-    light_lux: float = 9800
 
 
 @dataclass(frozen=True)
@@ -46,17 +45,15 @@ def reject(field: str, value: object, *, status: int = 422, code: str = "VALIDAT
 
 
 SCENARIOS = {
-    "normal": Scenario("Four valid baseline measurements."),
+    "normal": Scenario("Three valid baseline measurements."),
     "drying": Scenario("Gradual drying profile.", soil_curve(45, 42, 38, 35, 32, 29)),
     "early-warning-profile": Scenario("Soil trend fixture for later warning tests.", soil_curve(35, 33, 31, 28)),
-    "low-moisture": Scenario("Low relative soil moisture.", (Sensors(24, 33.5, 54, 21000),)),
-    "wet-soil": Scenario("Wet soil profile.", (Sensors(82, 25.8, 82, 3400),)),
+    "low-moisture": Scenario("Low relative soil moisture.", (Sensors(24, 33.5, 54),)),
+    "wet-soil": Scenario("Wet soil profile.", (Sensors(82, 25.8, 82),)),
     "high-temperature": Scenario("Air temperature around 40 C.", (Sensors(temperature_c=40),)),
     "low-temperature": Scenario("Air temperature around 15 C.", (Sensors(temperature_c=15),)),
     "low-humidity": Scenario("Air humidity around 35% RH.", (Sensors(humidity_pct=35),)),
     "high-humidity": Scenario("Air humidity around 95% RH.", (Sensors(humidity_pct=95),)),
-    "low-light": Scenario("Light near darkness, including zero.", (Sensors(light_lux=0), Sensors(light_lux=5))),
-    "high-light": Scenario("Light around 50000 lux.", (Sensors(light_lux=50000),)),
     "offline-reconnect": Scenario("Pause after the first accepted sample, then resume.", pause="after-first"),
     "before-watering": Scenario("Soil baseline for a downstream watering test.", soil_curve(35)),
     "waiting-for-next-sample": Scenario("Delay before publishing the first sample.", soil_curve(35), pause="before-first"),
@@ -68,7 +65,6 @@ SCENARIOS = {
                                       probes=(Probe(), Probe("soil_moisture_pct", 10, 409, "SAMPLE_CONFLICT"))),
     "invalid-soil": reject("soil_moisture_pct", 101),
     "invalid-rh": reject("humidity_pct", 101),
-    "negative-lux": reject("light_lux", -1),
     "missing-field": reject("temperature_c", None, omit_field=True),
     "invalid-timestamp": reject("timestamp", "not-a-timestamp"),
     "wrong-device": reject("device_id", None, status=403, code="DEVICE_ID_MISMATCH"),

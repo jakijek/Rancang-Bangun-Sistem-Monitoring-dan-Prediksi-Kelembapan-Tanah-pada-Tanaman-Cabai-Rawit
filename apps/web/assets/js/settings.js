@@ -5,7 +5,6 @@ import {el, icon, notice, setText} from './view.js';
 const ranges = [
   ['temperature', 'c', METRICS[1], -20, 80, '.1'],
   ['humidity', 'pct', METRICS[2], 0, 100, '.1'],
-  ['light', 'lux', METRICS[3], 0, 65535, '1'],
 ];
 const connections = {ONLINE: 'Online', OFFLINE: 'Offline', NEVER_SEEN: 'Belum terhubung', INACTIVE: 'Nonaktif'};
 

@@ -48,7 +48,7 @@ class Database:
             hide_parameters=True,
         )
         event.listen(self.engine, "connect", self._set_sqlite_pragmas)
-        self.sessions = sessionmaker(self.engine, expire_on_commit=False)
+        self.sessions = sessionmaker(self.engine, expire_on_commit=False, info={"settings": settings})
 
     @staticmethod
     def _set_sqlite_pragmas(connection: sqlite3.Connection, _record: object) -> None:
@@ -79,16 +79,30 @@ class Database:
     def migrate(self) -> int:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         expected = self._migration_sources()
-        with self.engine.begin() as connection:
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
-            applied = self._applied(connection, create=True)
-            self._check_history(applied, expected)
-            for version, name, digest, sql in expected[len(applied):]:
-                apply_sql(connection, sql)
-                connection.exec_driver_sql(
-                    "INSERT INTO schema_migrations VALUES (?, ?, ?, ?)",
-                    (version, name, digest, utc_text(datetime.now(UTC))),
-                )
+        with self.engine.connect() as connection:
+            sqlite = connection.connection.driver_connection
+            # SQLite's documented table-rebuild procedure requires foreign keys
+            # disabled before BEGIN. Existing references are validated before commit.
+            sqlite.execute("PRAGMA foreign_keys = OFF")
+            try:
+                with connection.begin():
+                    connection.exec_driver_sql("BEGIN IMMEDIATE")
+                    applied = self._applied(connection, create=True)
+                    self._check_history(applied, expected)
+                    pending = expected[len(applied):]
+                    for version, name, digest, sql in pending:
+                        apply_sql(connection, sql)
+                        connection.exec_driver_sql(
+                            "INSERT INTO schema_migrations VALUES (?, ?, ?, ?)",
+                            (version, name, digest, utc_text(datetime.now(UTC))),
+                        )
+                    if pending:
+                        if connection.exec_driver_sql("PRAGMA foreign_key_check").first() is not None:
+                            raise ValueError("Migration left an invalid foreign key.")
+                        if connection.exec_driver_sql("PRAGMA integrity_check").scalar() != "ok":
+                            raise ValueError("Migration failed SQLite integrity check.")
+            finally:
+                sqlite.execute("PRAGMA foreign_keys = ON")
         return len(expected)
 
     def _applied(self, connection: Connection, *, create: bool) -> list[tuple[int, str, str]]:

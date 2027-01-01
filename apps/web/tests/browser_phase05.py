@@ -165,7 +165,6 @@ class DecisionBrowser(WebRuntime):
         for name, param, violation in [
             ("high-temperature", "temperature", "ABOVE_MAXIMUM"), ("low-temperature", "temperature", "BELOW_MINIMUM"),
             ("high-humidity", "humidity", "ABOVE_MAXIMUM"), ("low-humidity", "humidity", "BELOW_MINIMUM"),
-            ("high-light", "light", None), ("low-light", "light", None),
         ]:
             self.run_profile(name)
             observed = {item["parameter"]: item["severity"] for item in self.feed("notifications")["active_alerts"]}

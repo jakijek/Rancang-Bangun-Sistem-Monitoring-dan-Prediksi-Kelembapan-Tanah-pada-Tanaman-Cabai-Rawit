@@ -72,7 +72,7 @@ class MigrationTests(TestCase):
 
     def test_fresh_migration_foreign_keys_indexes_and_rerun(self):
         self.assertFalse(self.settings.database_path.exists())
-        self.assertEqual(self.db.migrate(), 4)
+        self.assertEqual(self.db.migrate(), 6)
         with self.db.engine.connect() as conn:
             self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_keys").scalar_one(), 1)
             self.assertEqual(conn.exec_driver_sql("SELECT mode FROM database_identity").scalar_one(), "SIMULATION")
@@ -82,14 +82,16 @@ class MigrationTests(TestCase):
                                       "predictions", "prediction_jobs", "watering_logs", "alert_episodes",
                                       "notification_events", "delivery_preferences", "delivery_outbox",
                                       "telegram_bindings", "telegram_link_tokens", "telegram_update_receipts",
-                                      "telegram_actions", "telegram_dispatches", "device_notification_state"})
+                                      "telegram_actions", "telegram_dispatches", "device_notification_state",
+                                      "mobile_installations", "mobile_watering", "mobile_notification_read",
+                                      "android_dispatches"})
             indexes = {row[1] for row in conn.exec_driver_sql("PRAGMA index_list(sensor_readings)")}
             self.assertTrue({"ix_readings_plant_time", "ix_readings_device_time",
                              "ix_readings_plant_quality_time", "ix_readings_plant_received"} <= indexes)
             self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_key_check").all(), [])
             migration = conn.exec_driver_sql("SELECT * FROM schema_migrations ORDER BY version").all()
-            self.assertEqual([row[0] for row in migration], [1, 2, 3, 4])
-        self.assertEqual(self.db.migrate(), 4)
+            self.assertEqual([row[0] for row in migration], [1, 2, 3, 4, 5, 6])
+        self.assertEqual(self.db.migrate(), 6)
         with self.db.engine.connect() as conn:
             self.assertEqual(conn.exec_driver_sql("SELECT * FROM schema_migrations ORDER BY version").all(), migration)
         self.db.require_current()
@@ -134,7 +136,7 @@ class MigrationTests(TestCase):
         self.assertEqual(self.settings.database_path.read_bytes(), before)
         real = Database(temporary_settings(self.directory, Mode.REAL))
         self.addCleanup(real.engine.dispose)
-        self.assertEqual(real.migrate(), 4)
+        self.assertEqual(real.migrate(), 6)
         wrong_mode = Database(Settings(database_url=f"sqlite:///{real.path.as_posix()}"))
         self.addCleanup(wrong_mode.engine.dispose)
         real_before = real.path.read_bytes()

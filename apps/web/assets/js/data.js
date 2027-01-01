@@ -1,8 +1,7 @@
 export const METRICS = [
   {key: 'soil_moisture_pct', label: 'Kelembapan tanah', column: 'Tanah (%)', unit: '%', detail: 'Indeks relatif', icon: 'drop'},
-  {key: 'temperature_c', label: 'Suhu udara', column: 'Suhu (°C)', unit: '°C', detail: 'SHT31-D', icon: 'temp'},
-  {key: 'humidity_pct', label: 'Kelembapan udara', column: 'RH (% RH)', unit: '% RH', detail: 'SHT31-D', icon: 'humidity'},
-  {key: 'light_lux', label: 'Intensitas cahaya', column: 'Cahaya (lx)', unit: 'lx', detail: 'BH1750 GY-302', icon: 'sun'},
+  {key: 'temperature_c', label: 'Suhu udara', column: 'Suhu (°C)', unit: '°C', detail: 'Sensor udara', icon: 'temp'},
+  {key: 'humidity_pct', label: 'Kelembapan udara', column: 'RH (% RH)', unit: '% RH', detail: 'Sensor udara', icon: 'humidity'},
 ];
 
 export const PAGES = [
@@ -79,7 +78,7 @@ export function chartPoints(rows, key, gapSeconds = 600) {
 }
 
 export const CSV_FIELDS = ['timestamp', 'device_id', 'soil_adc', 'soil_moisture_pct', 'temperature_c',
-  'humidity_pct', 'light_lux', 'quality', 'source'];
+  'humidity_pct', 'quality', 'source'];
 
 export function csvCell(value) {
   if (value == null) return '';

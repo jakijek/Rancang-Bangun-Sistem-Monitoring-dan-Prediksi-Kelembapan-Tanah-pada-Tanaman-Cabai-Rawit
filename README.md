@@ -1,10 +1,12 @@
 # PlantIQ — Software-first
 
+Phase 08A menetapkan DHT22/AM2302 modul tiga pin sebagai sensor suhu dan RH. Sensor tanah tetap Capacitive V1.2. Pengujian software memakai Virtual ESP32. [Laporan Phase 08A](docs/reports/PHASE_08A_ACCEPTANCE_REPORT.md)
+
 **Rancang Bangun Sistem Monitoring dan Prediksi Kelembapan Tanah pada Tanaman Cabai Rawit Berbasis Internet of Things**
 
-PlantIQ dirancang untuk memantau empat parameter dari tiga sensor, memprediksi kelembapan tanah 30 menit ke depan dan menyajikan rekomendasi penyiraman manual melalui web, APK Android native dan Telegram. Stack produksi memakai ESP32, FastAPI, SQLite, Chart.js, React Native + Expo, Telegram Bot API, Expo/FCM, dan Random Forest Regression dengan scikit-learn.
+PlantIQ dirancang untuk memantau tiga parameter dari dua sensor, memprediksi kelembapan tanah 30 menit ke depan dan menyajikan rekomendasi penyiraman manual melalui web, APK Android native dan Telegram. Stack produksi memakai ESP32, FastAPI, SQLite, Chart.js, React Native + Expo, Telegram Bot API, Expo/FCM, dan Random Forest Regression dengan scikit-learn.
 
-**Status saat ini** — Phase 00–05 lulus. Implementasi Telegram Phase 06 lulus pengujian lokal dengan mock dan menunggu acceptance live. Phase 07–14 berstatus NOT RUN. [Bukti pengujian dan status proyek](PROGRESS.md)
+**Status saat ini** — Phase 00–05 lulus. Phase 06 lulus pengujian lokal dengan mock dan menunggu acceptance live. Phase 08 menguji integrasi atas checkpoint dua sensor Phase 07A. Phase 09–14 berstatus NOT RUN. [Laporan Phase 08](docs/reports/PHASE_08_ACCEPTANCE_REPORT.md) · [Panduan demo](docs/SOFTWARE_DEMO_GUIDE.md)
 
 ## Menjalankan API Phase 01 di Windows
 
@@ -35,7 +37,11 @@ Buka `http://127.0.0.1:8080` untuk memilih salah satu prototype HTML. Preview me
 
 ## Mengakses website
 
-Website berada di [PlantIQ lokal](http://127.0.0.1:8000/app/) pada server API yang sama. Masuk memakai akun yang diprovisi melalui CLI di atas. Jalankan kembali `migrate` sebelum memulai server untuk database lama agar skema 0003 tersedia. Di **Pengaturan**, pilih tanaman, ubah batas empat sensor atau nama tanaman/perangkat, lalu simpan pada formulir terkait. Reset threshold meminta konfirmasi. Telegram dijadwalkan pada Phase 06, Random Forest riil pada Phase 12. [Panduan website dan tes browser](apps/web/README.md)
+Website berada di [PlantIQ lokal](http://127.0.0.1:8000/app/) pada server API yang sama. Masuk memakai akun yang diprovisi melalui CLI di atas. Jalankan `migrate` sebelum memulai backend agar skema terbaru tersedia. Di **Pengaturan**, pilih tanaman, ubah batas tanah, suhu, RH atau nama tanaman/perangkat, lalu simpan pada formulir terkait. Reset threshold meminta konfirmasi. [Panduan website dan tes browser](apps/web/README.md)
+
+## Mengakses aplikasi Android
+
+Aplikasi native Expo memakai akun, tanaman, telemetry, prediksi dan threshold backend yang sama. Lima tab memuat Beranda, Data, Prediksi, Bot dan Setelan. Gunakan panduan untuk menyiapkan origin API, menjalankan build, memasang APK dan memverifikasi notifikasi. [Panduan Android](docs/ANDROID_SETUP.md) · [Panduan push](docs/PUSH_NOTIFICATION_SETUP.md)
 
 ## Mencoba prediksi dan verifikasi siram
 

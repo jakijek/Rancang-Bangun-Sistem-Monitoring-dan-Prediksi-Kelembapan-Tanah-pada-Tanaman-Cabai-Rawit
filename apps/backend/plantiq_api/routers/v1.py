@@ -2,20 +2,22 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Path, Request, Response, Security
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, BeforeValidator
 from sqlalchemy import select, update
 
-from .. import decisions, inventory, security, telegram_accounts, telemetry, thresholds
+from .. import decisions, inventory, mobile, security, telegram_accounts, telemetry, thresholds
 from ..database import utc_text
 from ..decision_schemas import NotificationsPage, PredictionsPage, Preferences, WateringInput, WateringPage, WateringView
 from ..errors import ApiError
 from ..models import AuthSession, Device, Plant, User
 from ..schemas import (
     DeviceCapabilities, DeviceCreate, DevicePatch, DeviceProvisioned, DeviceView, HistoryView, LatestView, LoginInput,
-    MonitoringContext, PlantCreate, PlantPatch, PlantView, ReadingInput, ReadingView, SessionView, UserView, timestamp_text,
+    MonitoringContext, PlantCreate, PlantPatch, PlantView, ReadingInput, ReadingView, SessionView, StatisticsView,
+    UserView, timestamp_text,
 )
 from ..threshold_schemas import ThresholdReset, ThresholdUpdate, ThresholdView
 from ..telegram_schemas import DeliveryPage, DeliveryView, PairingView, PreferencesPatch, StatusView
@@ -291,6 +293,17 @@ def history(
     return telemetry.history(request.app.state.database, user.user.id, plant_id, limit, offset, start, end, device_id)
 
 
+@router.get("/plants/{plant_id}/readings/statistics", response_model=StatisticsView, tags=["Readings"], responses=OWNED)
+def statistics(
+    request: Request, plant_id: ResourceID, user: Caller,
+    start: Annotated[TimeFilter | None, Query(description="Inclusive ISO 8601 lower bound.")] = None,
+    end: Annotated[TimeFilter | None, Query(description="Inclusive ISO 8601 upper bound.")] = None,
+    device_id: DeviceFilter = None,
+):
+    return telemetry.statistics(request.app.state.database, request.app.state.settings.app_mode, user.user.id,
+                                plant_id, start, end, device_id)
+
+
 @router.get("/monitoring/context", response_model=MonitoringContext, tags=["Readings"], responses={401: ERRORS[401]})
 def monitoring_context(request: Request, response: Response, user: Caller):
     response.headers["Cache-Control"] = "no-store"
@@ -345,3 +358,62 @@ def telegram_test_message(request: Request, response: Response, user: Caller, pa
 def telegram_history(request: Request, response: Response, user: Caller, limit: PageLimit = 20, offset: PageOffset = 0):
     response.headers["Cache-Control"] = "no-store"
     return telegram_accounts.history(request.app.state.database, user.user.id, limit, offset)
+
+
+@router.post("/mobile/installations/register", response_model=mobile.InstallationView, tags=["Android"], responses={**OWNED, 409: ERRORS[409]})
+def mobile_register(request: Request, response: Response, payload: mobile.RegisterInstallation, user: Caller):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.register(request.app.state.database, request.app.state.settings, user.user.id, user.session_id, payload)
+
+
+@router.get("/mobile/installations/{installation_id}", response_model=mobile.InstallationView, tags=["Android"], responses=OWNED)
+def mobile_installation(request: Request, response: Response, installation_id: UUID, user: Caller):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.installation_preferences(request.app.state.database, request.app.state.settings, user.user.id,
+                                           installation_id, user.session_id)
+
+
+@router.patch("/mobile/installations/{installation_id}", response_model=mobile.InstallationView, tags=["Android"], responses=OWNED)
+def mobile_installation_update(request: Request, response: Response, installation_id: UUID, payload: mobile.InstallationPreferences, user: Caller):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.installation_preferences(request.app.state.database, request.app.state.settings, user.user.id,
+                                           installation_id, user.session_id, payload)
+
+
+@router.delete("/mobile/installations/{installation_id}", status_code=204, tags=["Android"])
+def mobile_revoke(request: Request, installation_id: UUID, user: Caller):
+    mobile.revoke(request.app.state.database, user.user.id, installation_id)
+    return Response(status_code=204)
+
+
+@router.get("/mobile/notifications", response_model=mobile.InboxView, tags=["Android"], responses={401: ERRORS[401]})
+def mobile_notifications(request: Request, response: Response, user: Caller, limit: PageLimit = 20, offset: PageOffset = 0):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.events(request.app.state.database, user.user.id, limit, offset)
+
+
+@router.get("/mobile/notifications/{event_id}", response_model=mobile.NoticeView, tags=["Android"], responses=OWNED)
+def mobile_notification(request: Request, response: Response, event_id: ResourceID, user: Caller):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.event_detail(request.app.state.database, user.user.id, event_id)
+
+
+@router.patch("/mobile/notifications/{event_id}/read", response_model=mobile.NoticeView, tags=["Android"], responses=OWNED)
+def mobile_read(request: Request, response: Response, event_id: ResourceID, user: Caller):
+    response.headers["Cache-Control"] = "no-store"
+    return mobile.event_detail(request.app.state.database, user.user.id, event_id, read=True)
+
+
+@router.post("/mobile/notifications/read-all", status_code=204, tags=["Android"])
+def mobile_read_all(request: Request, user: Caller):
+    mobile.read_all(request.app.state.database, user.user.id)
+    return Response(status_code=204)
+
+
+@router.post("/mobile/plants/{plant_id}/watering", status_code=201, response_model=WateringView, tags=["Android"],
+             responses={200: {"model": WateringView}, **OWNED, 409: ERRORS[409]})
+def mobile_watering(request: Request, plant_id: ResourceID, payload: WateringInput, response: Response, user: Caller):
+    row, created = mobile.watering(request.app.state.database, request.app.state.settings, user.user.id, plant_id, payload)
+    response.status_code = 201 if created else 200
+    response.headers["Cache-Control"] = "no-store"
+    return row

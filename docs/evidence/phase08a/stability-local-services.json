@@ -1,0 +1,26 @@
+{
+  "minimum_duration_seconds": 900,
+  "interval_seconds": 15,
+  "native_presence_checks": [],
+  "browser_errors": 0,
+  "native_present_entire_run": false,
+  "native_exclusion_reason": "Android emulator UI did not recover after restart.",
+  "duration_seconds": 909.13,
+  "simulator_exit_code": 0,
+  "readings_saved": 61,
+  "duplicate_rows": 0,
+  "predictions": 61,
+  "notifications": {},
+  "fixtures_by_outbox_state": {},
+  "latest_http_ms": {
+    "count": 347,
+    "p50": 35.96,
+    "p95": 160.38
+  },
+  "browser_sync_ms": {
+    "count": 60,
+    "p50": 68.285,
+    "p95": 967.43
+  },
+  "mock_workers_stopped": true
+}

@@ -1,5 +1,9 @@
 # Rencana prediksi PlantIQ
 
+Koleksi REAL mendatang menggunakan DHT22/AM2302 untuk suhu dan RH. Catat perubahan instrumen, kalibrasi dan masa penggunaan pada metadata akuisisi. Gunakan pairing timestamp aktual untuk target tanah +30 menit. Observasi `INVALID` dan periode pergantian sensor perlu audit kualitas; data SIMULASI tetap terpisah.
+
+Provider, feature schema dan evaluasi model REAL mengikuti keputusan dua sensor Phase 07A. Lux lama bersifat arsip dan tidak menjadi feature inference maupun training.
+
 ## Phase 05 — Prediction Simulator
 
 Provider simulasi menerima sampel dan konteks sampai waktu pengambilan serta fixture skenario. Hasil deterministic untuk input/seed yang sama, berlabel SIMULASI dengan horizon +30 menit. Tahap ini menguji forecast numerik dan integrasi. Keluaran provider tidak bergantung pada threshold. Gunakan angka skenario untuk early warning, kondisi normal, rendah, dan forecast unavailable. Sumber simulasi tidak menghasilkan klaim Random Forest, confidence score, metrik MAE/RMSE/R² atau file model joblib.
@@ -12,7 +16,7 @@ Provider menerima reading valid dan segar, riwayat/context dan metadata konteks 
 
 Gunakan Pandas, NumPy dan scikit-learn untuk preprocessing, training offline dan evaluasi. Dataset publik harus diaudit lisensi, provenance, kualitas dan kesesuaian. Validasi final memakai data primer cabai rawit. Keluarkan seluruh SIMULASI dari training dan evaluasi. Pemisahan mode tetap berlaku setelah pergantian provider.
 
-- Input: soil sekarang, lag 5/15/30 menit pada kelompok plant/perangkat, fitur rolling hanya dari masa lalu, suhu, RH, lux, waktu siklik, minutes_since_watering dari event sebelum t. Exclude fitur yang belum tersedia saat inference.
+- Input: soil sekarang, lag 5/15/30 menit pada kelompok plant/perangkat, fitur rolling hanya dari masa lalu, suhu, RH, waktu siklik, minutes_since_watering dari event sebelum t. Exclude fitur yang belum tersedia saat inference.
 - Output: indeks relatif soil pada t+30 menit, asumsi tidak ada penyiraman baru. Prediction timestamp adalah timestamp sample + 30 menit.
 - Interval lima menit berarti target ideal 6 langkah jika data teratur; jangan shift baris sembarang saat missing/irregular. Gunakan timestamp alignment dan laporkan toleransi jika dipakai. Exclude target windows dengan watering setelah t, selama asumsi no intervention. Buat dataset audit report.
 - Split kronologis train/val/test (rencana 70/15/15, sesuaikan jika terbatas); gap >= horizon 30 menit di batas split (6 interval untuk 5 min) agar label train tidak melewati test, pastikan tiap feature memakai masa lalu. Gunakan TimeSeriesSplit dengan gap untuk tuning; holdout final tidak digunakan memilih model.

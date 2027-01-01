@@ -1,5 +1,13 @@
 # Strategi pengujian PlantIQ
 
+Phase 08 menjalankan runner PowerShell dalam mode `Fast`, `Full`, `Native` atau `Security`. Mode Full menjalankan regresi lokal dan browser dengan database dan akun uji. Mode Native memerlukan serial dan path APK eksplisit. Mode Security menerima path pip-audit dari environment terpisah. Acceptance live dijalankan tersendiri dengan otorisasi recipient. [Panduan demo](SOFTWARE_DEMO_GUIDE.md) · [Matriks](reports/PHASE_08_ACCEPTANCE_MATRIX.md)
+
+Phase 07A menambah fixture migrasi SQLite, ingest tanpa lux dan regresi cache lama. Tes historis menjadi baseline sebelum migrasi. Matriks Phase 07A memisahkan API, emulator, mock dan live.
+
+## Android Phase 07
+
+Jalankan `npm test` dan `npm run typecheck` di `apps/mobile`. `tests/test_phase07_mobile.py` menguji migrasi 0004 → 0005, pemasangan token, read receipt per akun, verifikasi dan provenance siram, serta worker dengan mock dan HTTPX fixture. Jalankan regresi Phase 00–06 dan cek SHA-256 website serta prototype setelah pengujian. Bukti build, pemasangan, visual, notifikasi lokal dan remote dicatat terpisah. [Laporan Phase 07](reports/PHASE_07_ACCEPTANCE_REPORT.md)
+
 ## Telegram Phase 06
 
 `tests/test_phase06_telegram.py` menguji kode single-use dan rate limit, kepemilikan, 64-bit ID, callback, pengulangan update, verifikasi siram, HTTPX mock, penguncian poller, retry, lease, dan migrasi 0003 → 0004. Browser `apps/web/tests/browser_phase06.py` menjalankan SQLite dan Uvicorn nyata dengan Virtual ESP32, worker serta adapter Telegram mock. Gunakan `PLANTIQ_WEB_EVIDENCE` untuk screenshot; bidang kode pairing dimask. Acceptance live dilakukan terpisah dengan bot dan chat pribadi yang diizinkan. [Setup dan verifikasi live](TELEGRAM_SETUP.md) · [Laporan penerimaan](reports/PHASE_06_ACCEPTANCE_REPORT.md)
@@ -16,7 +24,7 @@
 
 Jalankan validator foundation, discovery Python dan Node test runner dari root. `tests/test_phase03_web_api.py` menguji mount aset dan batas akses owner/perangkat. `apps/web/tests/logic.test.js` mencakup pemformatan, null/nol, sumber, kontrak history, CSV, kegagalan jaringan dan pembatalan polling.
 
-Untuk runtime, jalankan `.\.venv\Scripts\python.exe -B apps/web/tests/browser.py` setelah memasang dependency uji pada venv. Tes membuat server Uvicorn loopback dan database baru di direktori sementara, memprovisi akun lewat CLI, mengirim skenario lewat simulator dan membandingkan UI/CSV dengan API. Fixture REAL tersendiri menguji label, lux nol dan expiry. Kegagalan jaringan dibatasi pada request halaman Chrome. Opsi penyimpanan bukti visual dan prasyarat browser dijelaskan di [panduan web](../apps/web/README.md).
+Untuk runtime, jalankan `.\.venv\Scripts\python.exe -B apps/web/tests/browser.py` setelah memasang dependency uji pada venv. Tes membuat server Uvicorn loopback dan database baru di direktori sementara, memprovisi akun lewat CLI, mengirim skenario lewat simulator dan membandingkan UI/CSV dengan API. Fixture REAL tersendiri menguji label, RH nol dan expiry. Kegagalan jaringan dibatasi pada request halaman Chrome. Opsi penyimpanan bukti visual dan prasyarat browser dijelaskan di [panduan web](../apps/web/README.md).
 
 | Lapisan | Phase | Metode dan bukti |
 |---|---|---|

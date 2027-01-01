@@ -60,7 +60,7 @@ class TelemetryTests(ApiCase):
         ):
             with self.subTest(fields=list(change)):
                 self.expect(self.send(self.device_record, {**base, **change}), 422)
-        for field in ("temperature_c", "humidity_pct", "light_lux", "soil_moisture_pct", "timestamp", "sample_id"):
+        for field in ("temperature_c", "humidity_pct", "soil_moisture_pct", "timestamp", "sample_id"):
             with self.subTest(missing=field):
                 self.expect(self.send(self.device_record, {key: value for key, value in base.items() if key != field}), 422)
 

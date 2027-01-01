@@ -18,6 +18,7 @@ class ContractTests(ApiCase):
             V1 + "/plants/{plant_id}", V1 + "/devices", V1 + "/devices/{device_id}",
             V1 + "/devices/{device_id}/rotate-credential", V1 + "/devices/{device_id}/deactivate", V1 + "/readings",
             V1 + "/plants/{plant_id}/latest", V1 + "/plants/{plant_id}/readings",
+            V1 + "/plants/{plant_id}/readings/statistics",
             V1 + "/telemetry/capabilities",
             V1 + "/monitoring/context",
             V1 + "/plants/{plant_id}/thresholds", V1 + "/plants/{plant_id}/thresholds/reset",
@@ -25,10 +26,15 @@ class ContractTests(ApiCase):
             V1 + "/plants/{plant_id}/notifications", V1 + "/plants/{plant_id}/notifications/preferences",
             V1 + "/telegram/status", V1 + "/telegram/link/request", V1 + "/telegram/binding",
             V1 + "/telegram/preferences", V1 + "/telegram/test-message", V1 + "/telegram/deliveries",
+            V1 + "/mobile/installations/register", V1 + "/mobile/installations/{installation_id}",
+            V1 + "/mobile/notifications", V1 + "/mobile/notifications/{event_id}",
+            V1 + "/mobile/notifications/{event_id}/read", V1 + "/mobile/notifications/read-all",
+            V1 + "/mobile/plants/{plant_id}/watering",
         })
         self.assertEqual(paths[V1 + "/readings"]["post"]["security"], [{"DeviceToken": []}])
         self.assertEqual(paths[V1 + "/telemetry/capabilities"]["get"]["security"], [{"DeviceToken": []}])
         self.assertEqual(paths[V1 + "/monitoring/context"]["get"]["security"], [{"UserBearer": []}])
+        self.assertEqual(paths[V1 + "/plants/{plant_id}/readings/statistics"]["get"]["security"], [{"UserBearer": []}])
         self.assertEqual(paths[V1 + "/auth/me"]["get"]["security"], [{"UserBearer": []}])
         models = spec["components"]["schemas"]
         self.assertNotIn("password_hash", models["UserView"]["properties"])

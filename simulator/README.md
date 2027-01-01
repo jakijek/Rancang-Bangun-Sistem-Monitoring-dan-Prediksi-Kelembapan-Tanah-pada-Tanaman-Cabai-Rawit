@@ -1,5 +1,7 @@
 # Virtual ESP32 PlantIQ
 
+Phase 07A mengirim tiga parameter. Dry-run dan skenario aktif mengabaikan sensor cahaya.
+
 Simulator berjalan sebagai proses Python eksternal. Generator → payload telemetry → REST API Phase 01 → SQLite SIMULASI. Provisioning menggunakan endpoint owner yang sudah tersedia. Simulator hanya membawa credential perangkat. Preflight `GET /api/v1/telemetry/capabilities` memverifikasi mode, source, device kind dan identifier melalui API. POST `/api/v1/readings` memakai autentikasi dan validasi yang sama untuk semua perangkat.
 
 ## Setup Windows

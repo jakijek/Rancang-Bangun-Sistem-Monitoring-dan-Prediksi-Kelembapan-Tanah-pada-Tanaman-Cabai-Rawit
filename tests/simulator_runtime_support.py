@@ -45,7 +45,7 @@ class RuntimeHarness:
 
     def setup_database(self, mode="SIMULATION"):
         for _ in range(2):
-            self.assertEqual(self.run_cli("migrate"), f"{mode} schema version 0004.")
+            self.assertEqual(self.run_cli("migrate"), f"{mode} schema version 0006.")
         for username in ("runtime-owner", "runtime-other"):
             result = self.run_cli("create-user", "--username", username, "--display-name", "Fixture",
                                   code=backend_runtime.PROVISION)
@@ -136,7 +136,7 @@ def lose_first_acknowledgement(backend: str):
                         records.append((content, response.status_code))
                         drop = len(records) == 1
                     if drop:
-                        sleep(0.8)
+                        sleep(2.5)
                         self.close_connection = True
                         return
                 self.send_response(response.status_code)

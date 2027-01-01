@@ -38,7 +38,7 @@ def save(db: Database, owner_id: int, plant_id: int,
         current = configuration(session, plant_id)
         if current.config_version != expected_version:
             raise ApiError(409, "THRESHOLD_VERSION_CONFLICT", "Threshold settings changed. Load the latest configuration.")
-        changes = values.model_dump(include=set(ThresholdValues.model_fields))
+        changes = values.model_dump(include={field for field in ThresholdValues.model_fields if not field.startswith("light_")})
         if any(getattr(current, field) != value for field, value in changes.items()):
             result = session.execute(update(ThresholdSetting).where(
                 ThresholdSetting.plant_id == plant_id, ThresholdSetting.config_version == expected_version,
@@ -77,5 +77,5 @@ def evaluate(config: ThresholdSetting, reading: Reading | None) -> SensorThresho
         soil=SoilStatus(value=soil, minimum=config.soil_min_pct, status=soil_status),
         temperature=environment("temperature_c", config.temperature_min_c, config.temperature_max_c, config.temperature_enabled),
         humidity=environment("humidity_pct", config.humidity_min_pct, config.humidity_max_pct, config.humidity_enabled),
-        light=environment("light_lux", config.light_min_lux, config.light_max_lux, config.light_enabled),
+        light=EnvironmentalStatus(value=None, minimum=config.light_min_lux, maximum=config.light_max_lux, enabled=False, status="DISABLED"),
     )

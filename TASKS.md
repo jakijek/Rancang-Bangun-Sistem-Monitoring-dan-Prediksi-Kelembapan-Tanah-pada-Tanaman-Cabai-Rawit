@@ -20,8 +20,10 @@
 - [x] 04 Threshold & Device Settings — Identitas, threshold empat parameter, toggle lingkungan, config version.
 - [x] 05 Prediction Simulator & Notification Engine — Provider simulasi, warning, outbox, verifikasi siram dan recovery.
 - [ ] 06 Telegram Bot Integration — Implementasi dan acceptance lokal lulus. Acceptance live masih pending.
-- [ ] 07 Native Android Development — Expo native lima tab, secure storage, APK, notification center dan push.
-- [ ] 08 Software Integration & Simulation Acceptance — Regresi end-to-end, sinkronisasi seluruh kanal, checkpoint software.
+- [ ] 07 Native Android Development — IN PROGRESS. Lima tab, secure session, API mobile dan transport tersedia. [Laporan Phase 07](docs/reports/PHASE_07_ACCEPTANCE_REPORT.md).
+- [ ] 07A Migrasi Dua Sensor & Kelanjutan Android — verifikasi source, artefak, regresi dan acceptance perangkat. [Laporan Phase 07A](docs/reports/PHASE_07A_ACCEPTANCE_REPORT.md).
+- [ ] 08 Software Integration & Acceptance — IN PROGRESS. Regresi, audit dependensi dan integrasi lokal tercatat. Gate Android fisik, live dan butir runtime tersisa belum ditutup. [Laporan Phase 08](docs/reports/PHASE_08_ACCEPTANCE_REPORT.md).
+- [ ] 08A DHT22 Migration, Performance & Android Readiness — IN PROGRESS. Migrasi rencana sensor, benchmark, APK ARM64 dan acceptance yang tertunda.
 - [ ] 09 Hardware Preparation — BOM, modul/pin aktual, divider, alat ukur dan persiapan cabai.
 - [ ] 10 Wiring, Calibration & Firmware — Wiring, sensor, dua titik, ADC, NTP, HTTPS dan ingest REAL.
 - [ ] 11 Real Dataset Collection — Audit publik, data primer REAL, provenance, log siram dan kualitas.

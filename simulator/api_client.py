@@ -17,7 +17,7 @@ CAPABILITIES_PATH = "/api/v1/telemetry/capabilities"
 READINGS_PATH = "/api/v1/readings"
 ECHO_FIELDS = (
     "sample_id", "device_id", "timestamp", "soil_adc", "soil_moisture_pct", "temperature_c",
-    "humidity_pct", "light_lux", "quality", "source", "calibration_version", "session_id", "scenario_id",
+    "humidity_pct", "quality", "source", "calibration_version", "session_id", "scenario_id",
 )
 
 
